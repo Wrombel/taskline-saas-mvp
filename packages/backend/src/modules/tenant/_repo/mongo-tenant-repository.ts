@@ -1,5 +1,6 @@
 import { ResultAsync } from "neverthrow";
 import type { Collection } from "mongodb";
+import type { ClientSession } from "mongodb";
 import { createDatabaseError } from "#infrastructure";
 import type { DatabaseError } from "#infrastructure";
 import { TenantMapper } from "../_persistence/tenant.mapper.js";
@@ -20,9 +21,12 @@ export const tenantExistsBySlug = (
   );
 
 export const createTenantRepository = ({ tenantsCollection }: Dependencies): TenantRepository => ({
-  createTenant: (tenant: Tenant) => {
+  createTenant: (tenant: Tenant, session?: ClientSession) => {
     const tenantDb: TenantDb = TenantMapper.toDocument(tenant);
-    return ResultAsync.fromPromise(tenantsCollection.insertOne(tenantDb), createDatabaseError).map(() => undefined);
+    return ResultAsync.fromPromise(
+      tenantsCollection.insertOne(tenantDb, session ? { session } : undefined),
+      createDatabaseError,
+    ).map(() => undefined);
   },
   existsBySlug: (slug) => tenantExistsBySlug(tenantsCollection, slug),
 });
