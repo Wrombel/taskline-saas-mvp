@@ -10,7 +10,7 @@ flowchart TD
 
     %% WARSTWA BACKENDU
     subgraph Backend [Express.js Backend - CQRS Light]
-        Middleware[Auth & Tenant Middleware]
+        Middleware[Auth Guard + Tenant Context (slug)]
 
         subgraph CQRS [Application Core]
             CmdHandlers[Commands Handler\nWrite Operations: register, create-task]
@@ -32,7 +32,7 @@ flowchart TD
 
     %% RELACJE / PRZEPŁYW
     User -->|HTTPS / REST| SPA
-    SPA -->|Bearer JWT / JSON| Middleware
+    SPA -->|HttpOnly session cookie / JSON| Middleware
 
     Middleware -->|POST / PUT / DELETE| CmdHandlers
     Middleware -->|GET| QryHandlers

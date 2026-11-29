@@ -21,15 +21,15 @@ Key implementation details:
 
 - **Session-Based Model:** All user authentication state, permissions, and active project contexts are stored and validated strictly on the server side.
 - **Opaque Tokens:** Authentication relies on a simple, randomly generated opaque token that contains no readable payload or embedded metadata.
-- **Secure Cookie Storage:** The opaque token is delivered and transmitted exclusively via `HttpOnly`, `Secure`, `SameSite=Strict` HTTP cookies. Client-side JavaScript has zero access to the token, protecting it from XSS attacks.
+- **Secure Cookie Storage:** The opaque token is delivered and transmitted exclusively via `HttpOnly`, `Secure`, `SameSite=Lax`, signed, HTTP cookies. Client-side JavaScript has zero access to the token, protecting it from XSS attacks.
 - **Single Active Token per Device:** Exactly one opaque session token exists on a given device at any single point in time.
 
 ### Consequences
 
 - **Positive:**
-  - **Instant Context & Permission Updates:** Dynamic changes to project assignments or user roles are reflected instantly across requests without relying on token expiration or token blacklist mechanisms.
+  - **Instant Context & Permission Updates:** Dynamic changes to project assignments or user roles are instant for strict operations, bounded staleness for reads.
   - **Stronger Security Boundary:** Opaque tokens reveal no user data or system structure if intercepted, and storing them in `HttpOnly` cookies completely mitigates token exposure to client-side scripts (XSS).
   - **Reduced Architecture Complexity:** Eliminates JWT-specific challenges, such as handling compromised secret keys, complex token rotation algorithms, and stale authorization claims.
 - **Negative:**
-  - **Server-Side Storage Dependency:** Requires direct lookups against a fast server-side session store (e.g., Redis or database) for every incoming authenticated request.
+  - **Server-Side Storage Dependency:** Requires direct session lookups served from Redis cache with fallback to MongoDB
   - **Horizontal Scaling Overhead:** Backend services must share access to a centralized session store to validate user requests across multiple instances.

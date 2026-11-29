@@ -105,11 +105,9 @@ This module serves as the core foundation of system security and is solely respo
 
 ### Session
 
-- **States:** `Draft`, `Active(Identity)`, `Active(Tenant)`, `Expired`, `Revoked`
+- **States:** `Draft`, `Active`, `Expired`, `Revoked`
 - **Transitions:**
   - `Draft` -> `Active(Identity)` via `RegisterUser` or `LoginUser`
-  - `Active(Identity)` -> `Active(Tenant)` via `SelectTenant`
-  - `Active(Tenant)` -> `Active(Tenant)` via `SelectTenant`
   - `Active(Tenant)` -> `Active(Identity)` via `Track/SuspendMembership`
   - `Active(any)` -> `Expired` via `SessionTTLReached` _(System process)_
   - `Active(any)` -> `Revoked` via `LogoutUser` or `DeactivateUser`
@@ -202,19 +200,6 @@ This module serves as the core foundation of system security and is solely respo
 - **Emit:** `UserLoggedIn`
 - **Errors:** `InvalidCredentials`, `UserDeactivated`, `ActiveSessionExists`, `MaxSessionsExceeded`
 
-#### Command: `SelectTenant`
-
-- **Actor:** User
-- **Target:** Session
-- **Preconditions:**
-  - `Session.state == Active`
-  - Target `Organization` exists
-  - `Membership(userId, organizationId)` exists AND `Membership.state == Active`
-- **Effects:**
-  - Update or re-issue `Session` (`type = TenantBound`, `tenantContext = organizationId`)
-- **Emit:** `TenantSelected`
-- **Errors:** `MembershipNotFound`, `MembershipInactive`, `OrganizationNotFound`
-
 #### Command: `LogoutUser`
 
 - **Actor:** User
@@ -292,7 +277,5 @@ This module serves as the core foundation of system security and is solely respo
   _Payload:_ `userId`, `sessionId`, `deviceId`
 - **`UserLoggedOut`**  
   _Payload:_ `userId`, `sessionId`
-- **`TenantSelected`**  
-  _Payload:_ `userId`, `sessionId`, `organizationId`
 - **`SessionRevoked`**  
   _Payload:_ `sessionId`, `userId`, `reason`
