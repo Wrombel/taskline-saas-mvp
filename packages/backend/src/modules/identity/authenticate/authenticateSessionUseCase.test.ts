@@ -19,7 +19,6 @@ const session: Session = {
   sessionHash: hash,
   rawUserAgent: null,
   deviceInfo: "Test browser",
-  tenantContext: null,
   version: 1 as Session["version"],
   createdAt: new Date("2026-11-01T10:00:00.000Z"),
   expiresAt,
@@ -29,7 +28,6 @@ const session: Session = {
 const cachedSession: SessionRedis = {
   sessionId,
   userId,
-  tenantContext: null,
   cachedSessionVersion: session.version,
   expiresAt,
   maxExpiresAt,
@@ -70,7 +68,7 @@ describe("createAuthenticateSessionUseCase", () => {
 
     expect(result.isOk()).toBe(true);
     expect(result._unsafeUnwrap()).toEqual({
-      authContext: { userId, sessionId, tenantContext: null },
+      authContext: { userId, sessionId },
     });
     expect(mocks.hashToken).toHaveBeenCalledWith(rawToken);
     expect(mocks.sessionRepository.findActiveByHash).not.toHaveBeenCalled();
@@ -87,7 +85,7 @@ describe("createAuthenticateSessionUseCase", () => {
 
     const result = await authenticate(rawToken);
 
-    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId, tenantContext: null } });
+    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId } });
     expect(mocks.sessionRepository.findActiveByHash).toHaveBeenCalledWith(hash, now);
     expect(mocks.sessionStore.set).toHaveBeenCalledWith(hash, cachedSession);
   });
@@ -146,7 +144,7 @@ describe("createAuthenticateSessionUseCase", () => {
 
     const result = await authenticate(rawToken);
 
-    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId, tenantContext: null } });
+    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId } });
     expect(mocks.sessionRepository.slide).toHaveBeenCalledWith(sessionId, nextExpiresAt, now);
     expect(mocks.sessionStore.set).toHaveBeenCalledWith(hash, { ...cachedSession, expiresAt: nextExpiresAt });
   });

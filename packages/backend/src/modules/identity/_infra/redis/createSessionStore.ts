@@ -4,7 +4,7 @@ import { SessionRedisSchema } from "../../_persistence/session.redis.js";
 import type { Redis } from "ioredis";
 import type { HashSessionToken } from "@project/shared";
 import type { SessionStore } from "./SessionStore.js";
-const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
+const SESSION_TTL_SECONDS = 300;
 
 export const sessionKey = (hash: HashSessionToken) => `auth:session:${hash}`;
 

@@ -50,7 +50,6 @@ export const createLoginHandler =
         const cacheEntry: SessionRedis = {
           sessionId: session.id,
           userId: session.userId,
-          tenantContext: session.tenantContext,
           cachedSessionVersion: userAuth.sessionVersion,
           expiresAt: session.expiresAt,
           maxExpiresAt: session.maxExpiresAt,

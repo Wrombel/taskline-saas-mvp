@@ -85,8 +85,6 @@ This module serves as the core foundation of system security and is solely respo
 
 - `Session.id` must be unique.
 - Session must belong to **exactly one** `User`.
-- `Session.tenantContext` $\in$ `{null, organizationId}`.
-- A Tenant-bound session (`tenantContext != null`) requires an active Organization Membership.
 - Expired or Revoked sessions are terminal and cannot transition back to `Active`.
 
 ---

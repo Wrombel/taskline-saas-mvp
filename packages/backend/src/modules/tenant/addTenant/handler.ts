@@ -90,13 +90,13 @@ export const createAddTenantHandler = ({
           .map(() => ({ tenant, membership }));
       }),
     ).andThen(({ tenant, membership }) =>
-      setTenantCache(tenant.id, toTenantCache(tenant))
+      setTenantCache(tenant.slug, toTenantCache(tenant))
         .orElse((error) => {
           logger.warn({ err: error, tenantId: tenant.id }, "Failed to write tenant cache; continuing");
           return okAsync(undefined);
         })
         .andThen(() =>
-          setMembershipCache(membership.id, toMembershipCache(membership)).orElse((error) => {
+          setMembershipCache(tenant.slug, membership.userId, toMembershipCache(membership)).orElse((error) => {
             logger.warn({ err: error, membershipId: membership.id }, "Failed to write membership cache; continuing");
             return okAsync(undefined);
           }),

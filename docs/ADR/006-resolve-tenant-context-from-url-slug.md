@@ -6,7 +6,7 @@ Accepted. Amends ADR 004: the session no longer stores an active tenant context.
 
 ### Context
 
-The original design bound a session to a single active tenant. A user executed a `SelectTenant` command, the session stored a reference to the selected membership (`tenantContext`), and every tenant-scoped request relied on that stored state. The intent was "one tenant per device", with the device holding a single opaque token that points to a single session document.
+The original design bound a session to a single active tenant. A user executed a `SelectTenant` command, the session stored a reference to the selected membership, and every tenant-scoped request relied on that stored state. The intent was "one tenant per device", with the device holding a single opaque token that points to a single session document.
 
 This model proved problematic:
 
@@ -31,7 +31,7 @@ Key implementation details:
 - **Immutable Slug:** The slug is a unique, immutable public identifier. Tenants are archived rather than deleted, so a slug is never released or reassigned. Internally, the system continues to use `tenantId` as the identity.
 - **Slug Is Not a Credential:** Access derives exclusively from the membership state, never from knowledge of the slug. A non-existent tenant and a tenant the user is not a member of produce the same `404 Not Found`, so tenant existence is not disclosed. `403 Forbidden` is reserved for failures after membership is established (role, membership state, archived organization), and `401 Unauthorized` for authentication failures.
 - **Client Behavior:** The frontend reads the slug from router params and uses a single tenant-aware API helper that prefixes every tenant-scoped call. The slug is part of every tenant-scoped query key. The last used slug may be remembered client-side solely to redirect `/` to `/t/:slug`; it carries no authorization meaning.
-- **Removed:** The `SelectTenant` command, the `Active(Tenant)` session state, the `tenantContext` field on `Session` (together with `setTenantContextSession`), and the previously considered `membershipId` cookie and `X-Tenant` conflict check.
+- **Removed:** The `SelectTenant` command, the `Active(Tenant)` session state, the tenant binding field on `Session` (together with its persistence setter), and the previously considered `membershipId` cookie and `X-Tenant` conflict check.
 - **Retained from ADR 004:** Exactly one opaque session token per device. Only the "one active tenant per device" constraint is dropped.
 
 ### Consequences
@@ -46,4 +46,4 @@ Key implementation details:
   - **Permanent Slugs:** Renaming a tenant slug is not supported. If it becomes necessary, an alias and redirect history will be required. Archived tenants permanently occupy their slugs.
   - **Client Discipline:** Every tenant-scoped API call and query key must include the slug. A mistake causes client-side cache collisions or calls to the wrong tenant, although the server still enforces membership on every request.
   - **Ambiguous 404:** Merging "does not exist" and "not a member" hides tenant existence but makes diagnostics harder.
-  - **Specification Updates Required:** `01-identity-context.md` (`Session.tenantContext`, `SelectTenant`, `Active(Tenant)`), `errors.md` (`SelectTenant`), `system-processes.md` (downgrading `TenantBound` sessions on suspension), the "active `TenantBound` session" requirement in `authZ-permission.md`, and the session description in ADR 004 must be updated accordingly.
+  - **Specification Updates Required:** `01-identity-context.md` (session tenant binding, `SelectTenant`, `Active(Tenant)`), `errors.md` (`SelectTenant`), `system-processes.md` (downgrading `TenantBound` sessions on suspension), the "active `TenantBound` session" requirement in `authZ-permission.md`, and the session description in ADR 004 must be updated accordingly.

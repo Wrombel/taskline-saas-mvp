@@ -17,7 +17,7 @@ type AuthenticateResult = {
 
 export type AuthError = { _tag: "AuthenticationUnavailable"; cause: unknown };
 
-type AuthenticatedSession = Pick<Session, "id" | "userId" | "tenantContext" | "version" | "expiresAt" | "maxExpiresAt">;
+type AuthenticatedSession = Pick<Session, "id" | "userId" | "version" | "expiresAt" | "maxExpiresAt">;
 
 const toAuthError = (cause: unknown): AuthError => ({
   _tag: "AuthenticationUnavailable",
@@ -27,7 +27,6 @@ const toAuthError = (cause: unknown): AuthError => ({
 const fromCache = (cached: SessionRedis): AuthenticatedSession => ({
   id: cached.sessionId,
   userId: cached.userId,
-  tenantContext: cached.tenantContext,
   version: cached.cachedSessionVersion,
   expiresAt: cached.expiresAt,
   maxExpiresAt: cached.maxExpiresAt,
@@ -36,7 +35,6 @@ const fromCache = (cached: SessionRedis): AuthenticatedSession => ({
 const toCache = (session: AuthenticatedSession): SessionRedis => ({
   sessionId: session.id,
   userId: session.userId,
-  tenantContext: session.tenantContext,
   cachedSessionVersion: session.version,
   expiresAt: session.expiresAt,
   maxExpiresAt: session.maxExpiresAt,
@@ -109,7 +107,7 @@ export const createAuthenticateSessionUseCase =
                 : okAsync(undefined);
 
               return writeCache.map(() => ({
-                authContext: { userId: current.userId, sessionId: current.id, tenantContext: current.tenantContext },
+                authContext: { userId: current.userId, sessionId: current.id },
               }));
             });
           });

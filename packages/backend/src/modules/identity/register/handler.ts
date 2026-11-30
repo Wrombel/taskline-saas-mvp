@@ -66,7 +66,6 @@ export const createRegisterHandler = ({
         const cacheEntry: SessionRedis = {
           sessionId: session.id,
           userId: session.userId,
-          tenantContext: session.tenantContext,
           cachedSessionVersion: user.sessionVersion,
           expiresAt: session.expiresAt,
           maxExpiresAt: session.maxExpiresAt,

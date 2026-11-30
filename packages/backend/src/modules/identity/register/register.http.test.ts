@@ -89,7 +89,6 @@ describe("POST /register integration", () => {
           sessionHash: "session-hash",
           rawUserAgent,
           deviceInfo,
-          tenantContext: null,
           expiresAt: new Date(Date.now() + 60_000),
         } as unknown as Session,
       })),

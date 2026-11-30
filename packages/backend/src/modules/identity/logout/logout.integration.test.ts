@@ -54,7 +54,6 @@ const insertSession = async (sessionHash: string) => {
     sessionHash,
     rawUserAgent: "Integration Test Browser",
     deviceInfo: "Chrome on Linux",
-    tenantContext: null,
     createdAt: now,
     expiresAt: new Date(now.getTime() + 60_000),
     version: 1,

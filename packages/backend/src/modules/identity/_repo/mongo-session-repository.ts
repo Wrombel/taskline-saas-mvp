@@ -3,7 +3,7 @@ import { ObjectId } from "mongodb";
 import type { ClientSession, Collection } from "mongodb";
 import { createDatabaseError } from "#infrastructure";
 import { SessionMapper } from "../_persistence/session.mapper.js";
-import type { Session, SessionId, UserId, MembershipId, HashSessionToken } from "@project/shared";
+import type { Session, SessionId, UserId, HashSessionToken } from "@project/shared";
 import type { SessionRepository } from "./session-repository.js";
 import type { DatabaseError, MappingError } from "#infrastructure";
 import type { SessionDb } from "../_persistence/session.db.js";
@@ -47,30 +47,6 @@ export const slideSession = (
     ),
     createDatabaseError,
   ).map((result) => result.matchedCount > 0);
-};
-
-export const setTenantContextSession = (
-  collection: SessionCollection,
-  sessionId: SessionId,
-  membershipId: MembershipId | null,
-): ResultAsync<void, DatabaseError> => {
-  const now = new Date();
-
-  return ResultAsync.fromPromise(
-    collection.updateOne(
-      {
-        _id: new ObjectId(sessionId),
-        expiresAt: { $gt: now },
-        maxExpiresAt: { $gt: now },
-      },
-      {
-        $set: {
-          tenantContext: membershipId ? new ObjectId(membershipId) : null,
-        },
-      },
-    ),
-    createDatabaseError,
-  ).map(() => undefined);
 };
 
 export const revokeAllByUserIdSession = (
@@ -125,7 +101,6 @@ export const createSessionRepository = ({ sessionCollection }: Dependencies): Se
   create: (session, mongoSession) => createSession(sessionCollection, session, mongoSession),
   revoke: (sessionHash) => revokeSession(sessionCollection, sessionHash),
   slide: (sessionId, newExpiresAt, now) => slideSession(sessionCollection, sessionId, newExpiresAt, now),
-  setTenantContext: (sessionId, tenantContext) => setTenantContextSession(sessionCollection, sessionId, tenantContext),
   revokeAllByUserId: (userId, mongoSession) => revokeAllByUserIdSession(sessionCollection, userId, mongoSession),
   findActiveByHash: (sessionHash, now) => findActiveByHashSession(sessionCollection, sessionHash, now),
   findAllActiveByUserId: (userId) => findAllActiveByUserIdSession(sessionCollection, userId),
