@@ -121,7 +121,7 @@ describe("add tenant flow with a real MongoDB", () => {
     const membership = await membershipsCollection.findOne({ tenantId: tenant._id });
     expect(membership).toMatchObject({
       userId: new ObjectId(userId),
-      tenantRole: "owner",
+      tenantRole: "TenantOwner",
       status: "active",
       invitedBy: new ObjectId(userId),
       acceptedAt: expect.any(Date),

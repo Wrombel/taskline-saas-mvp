@@ -25,7 +25,7 @@ export const makeEnsureTenantIndexes = (
           key: { tenantId: 1 },
           unique: true,
           name: "unique_membership_owner_per_tenant",
-          partialFilterExpression: { tenantRole: "owner" },
+          partialFilterExpression: { tenantRole: "TenantOwner" },
         },
       ]),
     ]);

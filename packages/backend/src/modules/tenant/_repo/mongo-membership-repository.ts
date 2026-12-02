@@ -1,17 +1,43 @@
 import type { Collection } from "mongodb";
 import type { ClientSession } from "mongodb";
-import { ResultAsync } from "neverthrow";
-import { createDatabaseError } from "#infrastructure";
+import { ObjectId } from "mongodb";
+import { Result, ResultAsync } from "neverthrow";
+import { MembershipId, TeamId, TenantId, UserId } from "@project/shared";
+import { createDatabaseError, createMappingError } from "#infrastructure";
 import { MembershipMapper } from "../_persistence/membership.mapper.js";
 import type { MembershipDb } from "../_persistence/membership.db.js";
 import type { Membership } from "@project/shared";
 import type { MembershipRepository } from "./membership-repository.js";
+import { MembershipAuthzContextSchema } from "../authorization/membershipAuthzContext.js";
 
 type Dependencies = {
   membershipsCollection: Collection<MembershipDb>;
 };
 
 export const createMembershipRepository = ({ membershipsCollection }: Dependencies): MembershipRepository => ({
+  findMembershipAuthzContext: (tenantId, userId) =>
+    ResultAsync.fromPromise(
+      membershipsCollection.findOne({ tenantId: new ObjectId(tenantId), userId: new ObjectId(userId) }),
+      createDatabaseError,
+    ).andThen((membershipDb) => {
+      if (!membershipDb) return ResultAsync.fromSafePromise(Promise.resolve(null));
+
+      return Result.fromThrowable(
+        () =>
+          MembershipAuthzContextSchema.parse({
+            id: MembershipId(membershipDb._id.toString()),
+            userId: UserId(membershipDb.userId.toString()),
+            tenantId: TenantId(membershipDb.tenantId.toString()),
+            tenantRole: membershipDb.tenantRole,
+            teamAccesses: membershipDb.teamAccesses.map(({ teamId, teamRole }) => ({
+              teamId: TeamId(teamId.toString()),
+              teamRole,
+            })),
+            status: membershipDb.status,
+          }),
+        (error) => createMappingError("MembershipAuthzContext", membershipDb._id.toString(), error),
+      )();
+    }),
   createMembership: (membership: Membership, session?: ClientSession) => {
     const membershipDb: MembershipDb = MembershipMapper.toDocument(membership);
 

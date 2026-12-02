@@ -19,6 +19,10 @@ import type { AddTenantHandler } from "./addTenant/handler.js";
 import { createAddTenantController } from "./addTenant/controller.js";
 import { createGetUserMembershipsHandler } from "./getMemberships/handler.js";
 import { createGetUserMembershipsController } from "./getMemberships/controller.js";
+import { createTenantContextUseCase } from "./authorization/tenantContextUseCase.js";
+import { createAuthorizationUseCase } from "./authorization/authorizationUseCase.js";
+import { createTenantGuard } from "../../http/guards/tenant.guard.js";
+import type { Action } from "./authorization/action.js";
 import type { TenantDb } from "./_persistence/tenant.db.js";
 import type { MembershipDb } from "./_persistence/membership.db.js";
 
@@ -31,17 +35,12 @@ type Dependencies = {
 export type TenantModule = {
   router: Router;
   initDatabase: () => Promise<void>;
+  tenantGuard: (action: Action) => RequestHandler;
 };
 
-export const createTenantModule = ({
-  mongoClient,
-  redisClient,
-  authGuard,
-}: Dependencies): TenantModule => {
-  // authGuard is injected for tenant routes and use cases.
-  void authGuard;
-
+export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Dependencies): TenantModule => {
   const router = Router();
+  router.use(authGuard);
   const db: Db = mongoClient.db();
   const tenantsCollection = db.collection<TenantDb>("tenants");
   const membershipsCollection = db.collection<MembershipDb>("memberships");
@@ -57,6 +56,14 @@ export const createTenantModule = ({
   });
   const tenantStore = createTenantStore(redisClient);
   const membershipStore = createMembershipStore(redisClient);
+  const getTenantContext = createTenantContextUseCase({
+    tenantStore,
+    membershipStore,
+    tenantRepository,
+    membershipRepository,
+  });
+  const authorize = createAuthorizationUseCase();
+  const tenantGuard = (action: Action) => createTenantGuard({ getTenantContext, authorize }, action);
   const tenantFactory = createTenantFactory(generateId.tenant);
   const membershipFactory = createMembershipFactory(generateId.Membership);
 
@@ -78,8 +85,8 @@ export const createTenantModule = ({
   });
   const getUserMembershipsController = createGetUserMembershipsController({ getUserMembershipsHandler });
 
-  router.post("/", authGuard, addTenantController);
-  router.get("/memberships", authGuard, getUserMembershipsController);
+  router.post("/", addTenantController);
+  router.get("/memberships", getUserMembershipsController);
 
-  return { router, initDatabase };
+  return { router, initDatabase, tenantGuard };
 };

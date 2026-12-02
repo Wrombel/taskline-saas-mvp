@@ -4,9 +4,9 @@ import { MembershipStateSchema } from "./_states.js";
 import { TeamRoleSchema } from "./team.js";
 
 export const TENANT_ROLE = {
-  OWNER: "owner",
-  ADMIN: "admin",
-  MEMBER: "member",
+  OWNER: "TenantOwner",
+  ADMIN: "TenantAdmin",
+  MEMBER: "TenantMember",
 } as const;
 export const TenantRoleSchema = z.enum(TENANT_ROLE);
 

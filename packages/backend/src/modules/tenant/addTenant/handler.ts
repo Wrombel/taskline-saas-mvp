@@ -96,7 +96,7 @@ export const createAddTenantHandler = ({
           return okAsync(undefined);
         })
         .andThen(() =>
-          setMembershipCache(tenant.slug, membership.userId, toMembershipCache(membership)).orElse((error) => {
+          setMembershipCache(membership.tenantId, membership.userId, toMembershipCache(membership)).orElse((error) => {
             logger.warn({ err: error, membershipId: membership.id }, "Failed to write membership cache; continuing");
             return okAsync(undefined);
           }),

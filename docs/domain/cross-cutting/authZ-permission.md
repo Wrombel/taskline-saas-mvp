@@ -21,17 +21,17 @@ Permissions are formatted using the dot-notation convention: `<resource>.<action
 
 ### Organization Permissions (Tenant Domain)
 
-### **OrgOwner**
+### **TenantOwner**
 
 - **Permissions:** `organization.*`, `membership.*`, `invitation.*`, `team.*`, `project.*`, `ownership.transfer`
 - **Scope:** Full system bypass across all organization resources.
 
-### **OrgAdmin**
+### **TenantAdmin**
 
 - **Permissions:** `organization.read`, `membership.read`, `membership.suspend`, `membership.restore`, `membership.remove`, `membership.changeRole`, `invitation.create`, `team.create`, `team.archive`, `team.restore`
 - **Scope:** Administrative access excluding ownership transfer and owner removal.
 
-### **OrgMember**
+### **TenantMember**
 
 - **Permissions:** `organization.read`, `membership.read` (self), `project.read` (assigned), `team.read` (assigned), `invitation.accept`, `organization.leave`
 - **Scope:** Base access for standard organization members.
@@ -96,9 +96,9 @@ If `Membership.state == Suspended`, all permissions are revoked immediately rega
 
 ### 4. Owner Constraints
 
-- Only the `OrgOwner` can initiate an `ownership.transfer`.
-- An `OrgOwner` membership cannot be suspended or removed without prior ownership transfer.
-- `Organization` must always have exactly one `OrgOwner`
+- Only the `TenantOwner` can initiate an `ownership.transfer`.
+- A `TenantOwner` membership cannot be suspended or removed without prior ownership transfer.
+- `Tenant` must always have exactly one `TenantOwner`
 
 ### 5. Session Context Requirement
 
@@ -111,7 +111,7 @@ An active `TenantBound` session is required to execute any command within an org
 
 ### 7. Project Privacy & Automatic Role Inheritance
 
-Projects are **private by default**. Only users explicitly included in a project's `accessGrant` / `ProjectMembership` can perform actions (excluding `OrgOwner` bypass).
+Projects are **private by default**. Only users explicitly included in a project's `accessGrant` / `ProjectMembership` can perform actions (excluding `TenantOwner` bypass).
 
 Upon project creation:
 
