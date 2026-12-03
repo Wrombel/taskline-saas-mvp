@@ -1,4 +1,6 @@
-/** Server-side actions for the tenant domain. */
+import { z } from "zod";
+
+/** Actions that can be authorized within a tenant. */
 export const Action = {
   TenantRead: "tenant.read",
   TenantUpdate: "tenant.update",
@@ -15,3 +17,5 @@ export const Action = {
 } as const;
 
 export type Action = (typeof Action)[keyof typeof Action];
+
+export const ActionSchema = z.enum(Action);

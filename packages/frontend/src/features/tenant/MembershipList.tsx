@@ -1,4 +1,5 @@
-import { Alert, Card, CardContent, Chip, CircularProgress, Stack, Typography } from "@mui/material";
+import { Alert, Button, Card, CardContent, Chip, CircularProgress, Stack, Typography } from "@mui/material";
+import { Link as RouterLink } from "react-router";
 
 import { useUserMemberships } from "./api/useUserMemberships";
 
@@ -42,6 +43,17 @@ export function MembershipList() {
                   <Typography variant="body2" color="text.secondary">
                     Zaproszenie ważne do {formatInvitationExpiry(membership.invitationExpiresAt)}
                   </Typography>
+                )}
+                {!isInvitation && (
+                  <Button
+                    component={RouterLink}
+                    to={`/tenant/${encodeURIComponent(membership.tenantSlug)}`}
+                    variant="contained"
+                    size="small"
+                    sx={{ alignSelf: "flex-start" }}
+                  >
+                    Wejdź
+                  </Button>
                 )}
               </Stack>
             </CardContent>

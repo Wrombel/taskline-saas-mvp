@@ -1,7 +1,7 @@
 import type { RequestHandler } from "express";
 import { createUnauthorizedError } from "@project/shared";
 import type { UserId } from "@project/shared";
-import type { Action } from "../../modules/tenant/authorization/action.js";
+import type { Action } from "@project/shared";
 import type { TenantContext } from "../../modules/tenant/authorization/tenantContextUseCase.js";
 import type { createTenantContextUseCase } from "../../modules/tenant/authorization/tenantContextUseCase.js";
 import type { createAuthorizationUseCase } from "../../modules/tenant/authorization/authorizationUseCase.js";

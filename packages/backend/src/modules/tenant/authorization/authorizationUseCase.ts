@@ -2,7 +2,7 @@ import { err, ok } from "neverthrow";
 import type { Result } from "neverthrow";
 import { createForbiddenError } from "@project/shared";
 import type { ForbiddenError } from "@project/shared";
-import type { Action } from "./action.js";
+import type { Action } from "@project/shared";
 import type { TenantContext } from "./tenantContextUseCase.js";
 import { roleGrantsPermission } from "./role-permissions.js";
 

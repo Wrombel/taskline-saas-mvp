@@ -44,6 +44,13 @@ export const router = createBrowserRouter([
               return { Component: HomePage };
             },
           },
+          {
+            path: "tenant/:slug",
+            lazy: async () => {
+              const { TenantPage } = await import("../features/tenant/TenantPage");
+              return { Component: TenantPage };
+            },
+          },
           // kolejne chronione trasy...
         ],
       },

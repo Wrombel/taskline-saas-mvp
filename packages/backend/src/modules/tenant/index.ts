@@ -22,9 +22,11 @@ import { createGetUserMembershipsController } from "./getMemberships/controller.
 import { createTenantContextUseCase } from "./authorization/tenantContextUseCase.js";
 import { createAuthorizationUseCase } from "./authorization/authorizationUseCase.js";
 import { createTenantGuard } from "../../http/guards/tenant.guard.js";
-import type { Action } from "./authorization/action.js";
 import type { TenantDb } from "./_persistence/tenant.db.js";
 import type { MembershipDb } from "./_persistence/membership.db.js";
+import { Action } from "@project/shared";
+import { createGetTenantActionsHandler } from "./getTenantActions/handler.js";
+import { createGetTenantActionsController } from "./getTenantActions/controller.js";
 
 type Dependencies = {
   mongoClient: MongoClient;
@@ -84,9 +86,12 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
     findByUserId: tenantMembershipQueryRepository.findByUserId,
   });
   const getUserMembershipsController = createGetUserMembershipsController({ getUserMembershipsHandler });
+  const getTenantActionsHandler = createGetTenantActionsHandler();
+  const getTenantActionsController = createGetTenantActionsController({ getTenantActionsHandler });
 
   router.post("/", addTenantController);
   router.get("/memberships", getUserMembershipsController);
+  router.get("/:slug/me", tenantGuard(Action.TenantRead), getTenantActionsController);
 
   return { router, initDatabase, tenantGuard };
 };

@@ -1,4 +1,4 @@
 export const OWNED_TENANT_LIMITS = {
-  unverified: 1,
-  active: 3,
+  unverified: 8,
+  active: 10,
 } as const;

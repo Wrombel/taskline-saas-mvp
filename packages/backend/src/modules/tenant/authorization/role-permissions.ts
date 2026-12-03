@@ -1,4 +1,4 @@
-import { Action } from "./action.js";
+import { Action } from "@project/shared";
 
 /** Static tenant-domain permissions by effective role. */
 export const ROLE_PERMISSIONS = {
