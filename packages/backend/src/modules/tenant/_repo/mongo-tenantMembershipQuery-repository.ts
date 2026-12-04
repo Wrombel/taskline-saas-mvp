@@ -3,10 +3,13 @@ import type { Collection } from "mongodb";
 import { Result, ResultAsync } from "neverthrow";
 import { createDatabaseError, createMappingError } from "#infrastructure";
 import { GetUserMembershipsSchema } from "@project/shared";
-import type { UserId } from "@project/shared";
+import { TenantId, MembershipId, UserId, TeamId } from "@project/shared";
+import type { TenantSlug } from "@project/shared";
 import type { MembershipDb } from "../_persistence/membership.db.js";
 import type { TenantDb } from "../_persistence/tenant.db.js";
 import type { TenantMembershipQueryRepository } from "./tenantMembershipQuery-repository.js";
+import { TenantAuthzContextSchema } from "../authorization/tenantAuthzContext.js";
+import { MembershipAuthzContextSchema } from "../authorization/membershipAuthzContext.js";
 
 type Dependencies = {
   membershipsCollection: Collection<MembershipDb>;
@@ -52,4 +55,29 @@ export const createTenantMembershipQueryRepository = ({
         (error) => createMappingError("UserMemberships", userId, error),
       )(),
     ),
+  findTenantContext: (slug: TenantSlug, userId: UserId) =>
+    ResultAsync.fromPromise(
+      tenantsCollection.aggregate([
+        { $match: { slug } },
+        { $limit: 1 },
+        { $lookup: { from: membershipsCollection.collectionName, let: { tenantId: "$_id" }, pipeline: [
+          { $match: { $expr: { $and: [{ $eq: ["$tenantId", "$$tenantId"] }, { $eq: ["$userId", new ObjectId(userId)] }] } } },
+          { $limit: 1 },
+        ], as: "membership" } },
+        { $unwind: { path: "$membership", preserveNullAndEmptyArrays: true } },
+      ]).toArray(),
+      createDatabaseError,
+    ).andThen((documents) => Result.fromThrowable(() => {
+      const tenantDocument = documents[0];
+      if (!tenantDocument?.membership) return null;
+      const membershipDocument = tenantDocument.membership;
+      return {
+        tenant: TenantAuthzContextSchema.parse({ tenantId: TenantId(tenantDocument._id.toString()), status: tenantDocument.status, slug: tenantDocument.slug, name: tenantDocument.name }),
+        membership: MembershipAuthzContextSchema.parse({
+          id: MembershipId(membershipDocument._id.toString()), userId: UserId(membershipDocument.userId.toString()),
+          tenantId: TenantId(membershipDocument.tenantId.toString()), tenantRole: membershipDocument.tenantRole,
+          teamAccesses: membershipDocument.teamAccesses.map(({ teamId, teamRole }: { teamId: ObjectId; teamRole: string }) => ({ teamId: TeamId(teamId.toString()), teamRole })), status: membershipDocument.status,
+        }),
+      };
+    }, (error) => createMappingError("TenantContext", slug, error))()),
 });

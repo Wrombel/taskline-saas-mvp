@@ -20,6 +20,7 @@ import { createAddTenantController } from "./addTenant/controller.js";
 import { createGetUserMembershipsHandler } from "./getMemberships/handler.js";
 import { createGetUserMembershipsController } from "./getMemberships/controller.js";
 import { createTenantContextUseCase } from "./authorization/tenantContextUseCase.js";
+import { createFreshTenantContextUseCase } from "./authorization/freshTenantContextUseCase.js";
 import { createAuthorizationUseCase } from "./authorization/authorizationUseCase.js";
 import { createTenantGuard } from "../../http/guards/tenant.guard.js";
 import type { TenantDb } from "./_persistence/tenant.db.js";
@@ -38,6 +39,7 @@ export type TenantModule = {
   router: Router;
   initDatabase: () => Promise<void>;
   tenantGuard: (action: Action) => RequestHandler;
+  freshTenantGuard: (action: Action) => RequestHandler;
 };
 
 export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Dependencies): TenantModule => {
@@ -66,6 +68,9 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
   });
   const authorize = createAuthorizationUseCase();
   const tenantGuard = (action: Action) => createTenantGuard({ getTenantContext, authorize }, action);
+  const getFreshTenantContext = createFreshTenantContextUseCase(tenantMembershipQueryRepository);
+  const freshTenantGuard = (action: Action) =>
+    createTenantGuard({ getTenantContext: getFreshTenantContext, authorize }, action);
   const tenantFactory = createTenantFactory(generateId.tenant);
   const membershipFactory = createMembershipFactory(generateId.Membership);
 
@@ -93,5 +98,5 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
   router.get("/memberships", getUserMembershipsController);
   router.get("/:slug/me", tenantGuard(Action.TenantRead), getTenantActionsController);
 
-  return { router, initDatabase, tenantGuard };
+  return { router, initDatabase, tenantGuard, freshTenantGuard };
 };
