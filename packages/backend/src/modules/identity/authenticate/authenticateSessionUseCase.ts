@@ -8,8 +8,8 @@ import type { SessionRepository } from "../_repo/session-repository.js";
 import type { UserRepository } from "../_repo/user-repository.js";
 import type { SessionStore } from "../_infra/redis/SessionStore.js";
 import type { SessionRedis } from "../_persistence/session.redis.js";
-
-type SessionSource = "cache" | "mongo";
+import type { UserAuthStateStore } from "../_infra/redis/UserAuthStateStore.js";
+import type { AuthState } from "./auth-state.js";
 
 type AuthenticateResult = {
   authContext: AuthContext;
@@ -17,7 +17,7 @@ type AuthenticateResult = {
 
 export type AuthError = { _tag: "AuthenticationUnavailable"; cause: unknown };
 
-type AuthenticatedSession = Pick<Session, "id" | "userId" | "version" | "expiresAt" | "maxExpiresAt">;
+type AuthenticatedSession = Pick<Session, "id" | "userId" | "version" | "state" | "expiresAt" | "maxExpiresAt">;
 
 const toAuthError = (cause: unknown): AuthError => ({
   _tag: "AuthenticationUnavailable",
@@ -27,6 +27,7 @@ const toAuthError = (cause: unknown): AuthError => ({
 const fromCache = (cached: SessionRedis): AuthenticatedSession => ({
   id: cached.sessionId,
   userId: cached.userId,
+  state: cached.state,
   version: cached.cachedSessionVersion,
   expiresAt: cached.expiresAt,
   maxExpiresAt: cached.maxExpiresAt,
@@ -35,6 +36,7 @@ const fromCache = (cached: SessionRedis): AuthenticatedSession => ({
 const toCache = (session: AuthenticatedSession): SessionRedis => ({
   sessionId: session.id,
   userId: session.userId,
+  state: session.state,
   cachedSessionVersion: session.version,
   expiresAt: session.expiresAt,
   maxExpiresAt: session.maxExpiresAt,
@@ -45,6 +47,7 @@ type Dependencies = {
   sessionStore: SessionStore;
   sessionRepository: Pick<SessionRepository, "findActiveByHash" | "slide">;
   userRepository: Pick<UserRepository, "findAuthState">;
+  userAuthStateStore: UserAuthStateStore;
   now: () => Date;
   calculateSlidingExpiration: SessionFactory["calculateSlidingExpiration"];
 };
@@ -60,26 +63,37 @@ export const createAuthenticateSessionUseCase =
       .mapErr(toAuthError)
       .andThen((cached) =>
         cached
-          ? okAsync({ session: fromCache(cached), source: "cache" as const })
+          ? okAsync(fromCache(cached))
           : deps.sessionRepository
               .findActiveByHash(hash, now)
               .mapErr(toAuthError)
-              .andThen((session) => (session ? okAsync({ session, source: "mongo" as const }) : okAsync(null))),
+              .andThen((session) => okAsync(session)),
       )
       .andThen((resolved) => {
         if (!resolved) return okAsync(null);
 
-        const { session, source } = resolved;
+        const session = resolved;
+        if (session.state !== "active") return okAsync(null);
 
-        // Redis hit też trzeba sprawdzić: jego wpis może być nieaktualny.
         if (session.expiresAt <= now || session.maxExpiresAt <= now) {
           return okAsync(null);
         }
 
-        return deps.userRepository
-          .findAuthState(session.userId)
+        const findUserAuthState = () =>
+          deps.userRepository.findAuthState(session.userId).andThen((user) => {
+            if (!user) return okAsync(null);
+            return deps.userAuthStateStore
+              .set(session.userId, user)
+              .orElse(() => okAsync(false))
+              .map(() => user);
+          });
+
+        return deps.userAuthStateStore
+          .get(session.userId)
+          .orElse(() => okAsync(null))
+          .andThen((cachedUser) => (cachedUser ? okAsync(cachedUser) : findUserAuthState()))
           .mapErr(toAuthError)
-          .andThen((user) => {
+          .andThen((user: AuthState | null) => {
             if (!user || user.sessionVersion !== session.version || !["active", "unverified"].includes(user.state)) {
               return okAsync(null);
             }
@@ -91,24 +105,24 @@ export const createAuthenticateSessionUseCase =
               ? deps.sessionRepository
                   .slide(session.id, nextExpiresAt, now)
                   .mapErr(toAuthError)
-                  .map(
-                    (updated) =>
-                      updated
-                        ? { current: { ...session, expiresAt: nextExpiresAt }, slid: true }
-                        : { current: session, slid: false }, // ktoś był pierwszy albo sesja właśnie wygasła: request był ważny w `now`
+                  .map((updated) =>
+                    updated
+                      ? { current: { ...session, expiresAt: nextExpiresAt }, slid: true }
+                      : { current: session, slid: false },
                   )
               : okAsync({ current: session, slid: false });
 
-            return persistSliding.andThen(({ current, slid }) => {
-              // cache tylko to, co faktycznie jest w Mongo
-              const shouldCache = slid || (source === "mongo" && !slideAttempted);
-              const writeCache = shouldCache
-                ? deps.sessionStore.set(hash, toCache(current)).mapErr(toAuthError)
-                : okAsync(undefined);
-
-              return writeCache.map(() => ({
-                authContext: { userId: current.userId, sessionId: current.id },
-              }));
+            return persistSliding.andThen(({ current }) => {
+              return deps.sessionStore
+                .set(hash, toCache(current))
+                .mapErr(toAuthError)
+                .andThen((state) =>
+                  state === "active"
+                    ? okAsync({
+                        authContext: { userId: current.userId, sessionId: current.id, userState: user.state },
+                      })
+                    : okAsync(null),
+                );
             });
           });
       });

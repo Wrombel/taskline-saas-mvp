@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { SessionIdSchema, UserIdSchema } from "./_identity.js";
 import { HashSessionTokenSchema } from "./_hashes.js";
+import { SessionStateSchema } from "./_states.js";
 
 export const SessionVersionSchema = z.number().int().nonnegative().brand<"SessionVersion">();
 export const SessionVersion = (value: number) => value as SessionVersion;
@@ -11,6 +12,7 @@ export const SessionSchema = z.object({
   sessionHash: HashSessionTokenSchema,
   rawUserAgent: z.string().nullable(),
   deviceInfo: z.string(),
+  state: SessionStateSchema,
   version: SessionVersionSchema,
   createdAt: z.date(),
   expiresAt: z.date(),

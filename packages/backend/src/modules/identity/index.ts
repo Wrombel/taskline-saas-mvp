@@ -13,6 +13,7 @@ import { generateRawToken, generateHashToken } from "#infrastructure";
 import { createSessionFactory } from "./_domain/session/session.js";
 import { createUserFactory } from "./_domain/user/user.js";
 import { createSessionStore } from "./_infra/redis/createSessionStore.js";
+import { createUserAuthStateStore } from "./_infra/redis/createUserAuthStateStore.js";
 import { createAuthenticateSessionUseCase } from "./authenticate/authenticateSessionUseCase.js";
 import { createAuthGuard } from "../../http/guards/auth.guard.js";
 import { createGetUserProfileHandler } from "./get-user/handler.js";
@@ -51,6 +52,7 @@ export const createIdentityModule = ({
   const runTransaction = makeRunTransaction(mongoClient);
   const passwordHasher = createArgon2PasswordHasher();
   const sessionStore = createSessionStore(redisClient);
+  const userAuthStateStore = createUserAuthStateStore(redisClient);
   const sessionFactory = createSessionFactory(
     sessionConfig,
     generateId.session,
@@ -75,6 +77,7 @@ export const createIdentityModule = ({
     sessionStore,
     sessionRepository,
     userRepository,
+    userAuthStateStore,
     now: () => new Date(),
     calculateSlidingExpiration: sessionFactory.calculateSlidingExpiration,
   });

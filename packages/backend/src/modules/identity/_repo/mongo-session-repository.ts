@@ -24,10 +24,15 @@ export const createSession = (
 export const revokeSession = (
   collection: SessionCollection,
   sessionHash: HashSessionToken,
-): ResultAsync<void, DatabaseError> => {
-  return ResultAsync.fromPromise(collection.deleteOne({ sessionHash }), createDatabaseError).map(
-    () => undefined,
-  );
+): ResultAsync<Session | null, DatabaseError | MappingError> => {
+  return ResultAsync.fromPromise(
+    collection.findOneAndUpdate(
+      { sessionHash },
+      { $set: { state: "revoked" } },
+      { returnDocument: "after" },
+    ),
+    createDatabaseError,
+  ).andThen((sessionDb) => (sessionDb ? SessionMapper.toDomain(sessionDb) : ok(null)));
 };
 
 export const slideSession = (
@@ -68,6 +73,7 @@ export const findActiveByHashSession = (
   return ResultAsync.fromPromise(
     collection.findOne({
       sessionHash,
+      state: "active",
       expiresAt: { $gt: now },
       maxExpiresAt: { $gt: now },
     }),
@@ -84,6 +90,7 @@ export const findAllActiveByUserIdSession = (
     collection
       .find({
         userId: new ObjectId(userId),
+        state: "active",
         expiresAt: { $gt: now },
         maxExpiresAt: { $gt: now },
       })

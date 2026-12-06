@@ -39,11 +39,11 @@ beforeEach(async () => {
   await sessionsCollection.deleteMany({});
 });
 
-const buildHandler = (invalidate: SessionStore["invalidate"] = vi.fn(() => okAsync(undefined))) =>
+const buildHandler = (set: SessionStore["set"] = vi.fn(() => okAsync("revoked" as const))) =>
   createLogoutHandler({
     hashToken: (token) => sha256(token) as HashSessionToken,
     sessionRepository: createSessionRepository({ sessionCollection: sessionsCollection }),
-    sessionStore: { invalidate } as unknown as SessionStore,
+    sessionStore: { set } as unknown as SessionStore,
   });
 
 const insertSession = async (sessionHash: string) => {
@@ -54,6 +54,7 @@ const insertSession = async (sessionHash: string) => {
     sessionHash,
     rawUserAgent: "Integration Test Browser",
     deviceInfo: "Chrome on Linux",
+    state: "active",
     createdAt: now,
     expiresAt: new Date(now.getTime() + 60_000),
     version: 1,
@@ -62,43 +63,50 @@ const insertSession = async (sessionHash: string) => {
 };
 
 describe("logout flow with a real MongoDB", () => {
-  it("revokes the matching session and invalidates its cache entry", async () => {
+  it("revokes the matching session and writes the revoked state to cache", async () => {
     const rawToken = RawSessionToken(randomHex());
     const sessionHash = sha256(rawToken);
     const otherSessionHash = sha256(randomHex());
     await insertSession(sessionHash);
     await insertSession(otherSessionHash);
-    const invalidate = vi.fn(() => okAsync(undefined));
-    const handler = buildHandler(invalidate);
+    const set = vi.fn(() => okAsync("revoked" as const));
+    const handler = buildHandler(set);
 
     const result = await handler(rawToken);
 
     expect(result.isOk()).toBe(true);
-    expect(await sessionsCollection.countDocuments({})).toBe(1);
-    expect(await sessionsCollection.findOne({ sessionHash })).toBeNull();
+    expect(await sessionsCollection.countDocuments({})).toBe(2);
+    expect((await sessionsCollection.findOne({ sessionHash }))?.state).toBe("revoked");
     expect(await sessionsCollection.findOne({ sessionHash: otherSessionHash })).not.toBeNull();
-    expect(invalidate).toHaveBeenCalledOnce();
-    expect(invalidate).toHaveBeenCalledWith(sessionHash);
+    expect(set).toHaveBeenCalledOnce();
+    expect(set).toHaveBeenCalledWith(sessionHash, expect.objectContaining({ state: "revoked" }));
   });
 
-  it("still completes logout when cache invalidation fails", async () => {
+  it("retries writing the revoked state to cache on a repeated logout", async () => {
     const rawToken = RawSessionToken(randomHex());
     const sessionHash = sha256(rawToken);
     await insertSession(sessionHash);
-    const invalidate = vi.fn(() =>
-      errAsync({
-        type: "REDIS_ERROR" as const,
-        operation: "DEL",
-        key: sessionHash,
-        cause: new Error("Redis unavailable"),
-      }),
-    );
-    const handler = buildHandler(invalidate as SessionStore["invalidate"]);
+    const set = vi
+      .fn<SessionStore["set"]>()
+      .mockImplementationOnce(() =>
+        errAsync({
+          type: "REDIS_ERROR",
+          operation: "EVAL",
+          key: sessionHash,
+          cause: new Error("Redis unavailable"),
+        }),
+      )
+      .mockImplementationOnce(() => okAsync("revoked" as const));
+    const handler = buildHandler(set as SessionStore["set"]);
 
-    const result = await handler(rawToken);
+    const firstResult = await handler(rawToken);
+    const retryResult = await handler(rawToken);
 
-    expect(result.isOk()).toBe(true);
-    expect(await sessionsCollection.findOne({ sessionHash })).toBeNull();
-    expect(invalidate).toHaveBeenCalledWith(sessionHash);
+    expect(firstResult.isOk()).toBe(true);
+    expect(retryResult.isOk()).toBe(true);
+    expect((await sessionsCollection.findOne({ sessionHash }))?.state).toBe("revoked");
+    expect(set).toHaveBeenCalledTimes(2);
+    expect(set).toHaveBeenNthCalledWith(1, sessionHash, expect.objectContaining({ state: "revoked" }));
+    expect(set).toHaveBeenNthCalledWith(2, sessionHash, expect.objectContaining({ state: "revoked" }));
   });
 });

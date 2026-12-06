@@ -5,7 +5,7 @@ import type { SessionId, UserId, HashSessionToken } from "@project/shared";
 import type { ClientSession } from "mongodb";
 export type SessionRepository = {
   create(session: Session, mongoSession?: ClientSession): ResultAsync<void, DatabaseError>;
-  revoke(sessionHash: HashSessionToken): ResultAsync<void, DatabaseError>;
+  revoke(sessionHash: HashSessionToken): ResultAsync<Session | null, DatabaseError | MappingError>;
   slide(sessionId: SessionId, newExpiresAt: Date, now: Date): ResultAsync<boolean, DatabaseError>;
   revokeAllByUserId(userId: UserId, mongoSession: ClientSession): ResultAsync<void, DatabaseError>;
   findActiveByHash(sessionHash: HashSessionToken, now: Date): ResultAsync<Session | null, DatabaseError | MappingError>;

@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { ObjectId } from "mongodb";
+import { SessionStateSchema } from "@project/shared";
 
 export const SessionDbSchema = z.object({
   _id: z.instanceof(ObjectId),
@@ -7,6 +8,7 @@ export const SessionDbSchema = z.object({
   sessionHash: z.string(),
   rawUserAgent: z.string().nullable(),
   deviceInfo: z.string(),
+  state: SessionStateSchema,
   createdAt: z.date(),
   expiresAt: z.date(),
   version: z.number(),

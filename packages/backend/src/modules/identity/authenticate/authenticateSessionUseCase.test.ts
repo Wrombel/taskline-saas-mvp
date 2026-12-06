@@ -19,6 +19,7 @@ const session: Session = {
   sessionHash: hash,
   rawUserAgent: null,
   deviceInfo: "Test browser",
+  state: "active",
   version: 1 as Session["version"],
   createdAt: new Date("2026-11-01T10:00:00.000Z"),
   expiresAt,
@@ -28,6 +29,7 @@ const session: Session = {
 const cachedSession: SessionRedis = {
   sessionId,
   userId,
+  state: "active",
   cachedSessionVersion: session.version,
   expiresAt,
   maxExpiresAt,
@@ -38,7 +40,7 @@ const createUseCase = (overrides: Record<string, unknown> = {}) => {
     hashToken: vi.fn(() => hash),
     sessionStore: {
       get: vi.fn(() => okAsync(cachedSession)),
-      set: vi.fn(() => okAsync(undefined)),
+      set: vi.fn(() => okAsync("active")),
     },
     sessionRepository: {
       findActiveByHash: vi.fn(() => okAsync(session)),
@@ -46,6 +48,10 @@ const createUseCase = (overrides: Record<string, unknown> = {}) => {
     },
     userRepository: {
       findAuthState: vi.fn(() => okAsync({ state: "active", sessionVersion: session.version })),
+    },
+    userAuthStateStore: {
+      get: vi.fn(() => okAsync(null)),
+      set: vi.fn(() => okAsync(true)),
     },
     now: vi.fn(() => now),
     calculateSlidingExpiration: vi.fn(() => null),
@@ -61,38 +67,54 @@ const createUseCase = (overrides: Record<string, unknown> = {}) => {
 };
 
 describe("createAuthenticateSessionUseCase", () => {
-  it("authenticates a valid cached session without querying Mongo", async () => {
+  it("authenticates a cached session and returns the user state", async () => {
     const { authenticate, mocks } = createUseCase();
 
     const result = await authenticate(rawToken);
 
     expect(result.isOk()).toBe(true);
     expect(result._unsafeUnwrap()).toEqual({
-      authContext: { userId, sessionId },
+      authContext: { userId, sessionId, userState: "active" },
     });
     expect(mocks.hashToken).toHaveBeenCalledWith(rawToken);
     expect(mocks.sessionRepository.findActiveByHash).not.toHaveBeenCalled();
-    expect(mocks.sessionStore.set).not.toHaveBeenCalled();
+    expect(mocks.userAuthStateStore.get).toHaveBeenCalledWith(userId);
+    expect(mocks.userRepository.findAuthState).toHaveBeenCalledWith(userId);
+    expect(mocks.sessionStore.set).toHaveBeenCalledWith(hash, cachedSession);
   });
 
   it("loads a missing cache entry from Mongo and caches the session", async () => {
     const { authenticate, mocks } = createUseCase({
       sessionStore: {
         get: vi.fn(() => okAsync(null)),
-        set: vi.fn(() => okAsync(undefined)),
+        set: vi.fn(() => okAsync("active")),
       },
     });
 
     const result = await authenticate(rawToken);
 
-    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId } });
+    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId, userState: "active" } });
     expect(mocks.sessionRepository.findActiveByHash).toHaveBeenCalledWith(hash, now);
+    expect(mocks.sessionStore.set).toHaveBeenCalledWith(hash, cachedSession);
+  });
+
+  it("rejects a session revoked before the final cache confirmation", async () => {
+    const { authenticate, mocks } = createUseCase({
+      sessionStore: {
+        get: vi.fn(() => okAsync(cachedSession)),
+        set: vi.fn(() => okAsync("revoked")),
+      },
+    });
+
+    const result = await authenticate(rawToken);
+
+    expect(result._unsafeUnwrap()).toBeNull();
     expect(mocks.sessionStore.set).toHaveBeenCalledWith(hash, cachedSession);
   });
 
   it("returns null when no active session exists", async () => {
     const { authenticate, mocks } = createUseCase({
-      sessionStore: { get: vi.fn(() => okAsync(null)), set: vi.fn(() => okAsync(undefined)) },
+      sessionStore: { get: vi.fn(() => okAsync(null)), set: vi.fn(() => okAsync("active")) },
       sessionRepository: {
         findActiveByHash: vi.fn(() => okAsync(null)),
         slide: vi.fn(() => okAsync(true)),
@@ -112,7 +134,7 @@ describe("createAuthenticateSessionUseCase", () => {
     const { authenticate, mocks } = createUseCase({
       sessionStore: {
         get: vi.fn(() => okAsync(invalidSession)),
-        set: vi.fn(() => okAsync(undefined)),
+        set: vi.fn(() => okAsync("active")),
       },
     });
 
@@ -144,7 +166,7 @@ describe("createAuthenticateSessionUseCase", () => {
 
     const result = await authenticate(rawToken);
 
-    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId } });
+    expect(result._unsafeUnwrap()).toEqual({ authContext: { userId, sessionId, userState: "active" } });
     expect(mocks.sessionRepository.slide).toHaveBeenCalledWith(sessionId, nextExpiresAt, now);
     expect(mocks.sessionStore.set).toHaveBeenCalledWith(hash, { ...cachedSession, expiresAt: nextExpiresAt });
   });
@@ -152,7 +174,7 @@ describe("createAuthenticateSessionUseCase", () => {
   it("maps dependency failures to AuthenticationUnavailable", async () => {
     const cause = new Error("Redis unavailable");
     const { authenticate } = createUseCase({
-      sessionStore: { get: vi.fn(() => errAsync(cause)), set: vi.fn(() => okAsync(undefined)) },
+      sessionStore: { get: vi.fn(() => errAsync(cause)), set: vi.fn(() => okAsync("active")) },
     });
 
     const result = await authenticate(rawToken);
