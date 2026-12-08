@@ -66,28 +66,28 @@ Scope:
 Rules:
 
 - Identity ≠ Membership
-- No knowledge of organizations, projects, or domain roles
+- No knowledge of tenants, projects, or domain roles
 - Provides only: "who the user is" + "whether they are logged in"
 
-### 2. Organization / Tenant Context
+### 2. tenant / Tenant Context
 
 Responsibility:
 
-- Tenant (organization) management
+- Tenant (tenant) management
 - Membership and its lifecycle
-- Organizational structure
+- tenantal structure
 
 Scope:
 
-- Organization
+- tenant
 - Membership
 - Team
-- Roles assigned within the context of an organization
+- Roles assigned within the context of an tenant
 
 Rules:
 
-- Every operation takes place within the context of an organization
-- User can belong to multiple organizations
+- Every operation takes place within the context of an tenant
+- User can belong to multiple tenants
 - Membership is a durable entity
 
 ### 3. Collaboration Context
@@ -144,7 +144,7 @@ Responsibility:
 
 State Types:
 
-- Durable State (Organizations, Projects, Tasks)
+- Durable State (tenants, Projects, Tasks)
 - Ephemeral State (Sessions, Invites)
 - Historical State (TaskHistory)
 - Derived State (KPIs, views)

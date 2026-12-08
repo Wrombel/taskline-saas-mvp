@@ -29,7 +29,7 @@ Key implementation details:
 - **Routing:** Tenant-scoped backend routes are mounted under `/api/t/:slug/...` and SPA routes under `/t/:slug/...`. The `t` prefix prevents collisions between slugs and top-level routes (e.g., `/login`, `/register`) and removes the need for a reserved-slug list.
 - **Tenant Context Middleware:** A dedicated `tenantContext` step runs after `authGuard`. It resolves the slug to a tenant, then `(userId, tenantId)` to an active membership, and exposes `{ tenantId, membershipId, role }` to handlers. Handlers never operate on the slug itself.
 - **Immutable Slug:** The slug is a unique, immutable public identifier. Tenants are archived rather than deleted, so a slug is never released or reassigned. Internally, the system continues to use `tenantId` as the identity.
-- **Slug Is Not a Credential:** Access derives exclusively from the membership state, never from knowledge of the slug. A non-existent tenant and a tenant the user is not a member of produce the same `404 Not Found`, so tenant existence is not disclosed. `403 Forbidden` is reserved for failures after membership is established (role, membership state, archived organization), and `401 Unauthorized` for authentication failures.
+- **Slug Is Not a Credential:** Access derives exclusively from the membership state, never from knowledge of the slug. A non-existent tenant and a tenant the user is not a member of produce the same `404 Not Found`, so tenant existence is not disclosed. `403 Forbidden` is reserved for failures after membership is established (role, membership state, archived Tenant), and `401 Unauthorized` for authentication failures.
 - **Client Behavior:** The frontend reads the slug from router params and uses a single tenant-aware API helper that prefixes every tenant-scoped call. The slug is part of every tenant-scoped query key. The last used slug may be remembered client-side solely to redirect `/` to `/t/:slug`; it carries no authorization meaning.
 - **Removed:** The `SelectTenant` command, the `Active(Tenant)` session state, the tenant binding field on `Session` (together with its persistence setter), and the previously considered `membershipId` cookie and `X-Tenant` conflict check.
 - **Retained from ADR 004:** Exactly one opaque session token per device. Only the "one active tenant per device" constraint is dropped.
@@ -39,8 +39,8 @@ Key implementation details:
 - **Positive:**
   - **Multi-Tab Safety:** Tabs can work in different tenants simultaneously without affecting each other, and a request can no longer run against a tenant other than the one it addresses.
   - **No Selection State:** There is nothing to select, synchronize, or invalidate. The request is self-describing, which keeps retries safe and idempotent.
-  - **Deep Links:** URLs carry the tenant, so bookmarks, shared links, invitation e-mails, and notifications resolve to the correct organization.
-  - **Cleaner Context Boundaries:** Identity remains unaware of organizations, and the session is not affected by Tenant-side events.
+  - **Deep Links:** URLs carry the tenant, so bookmarks, shared links, invitation e-mails, and notifications resolve to the correct Tenant.
+  - **Cleaner Context Boundaries:** Identity remains unaware of Tenants, and the session is not affected by Tenant-side events.
 - **Negative:**
   - **Per-Request Resolution Cost:** Every tenant-scoped request must resolve the slug and the membership. This cost is addressed by the caching model in ADR 007.
   - **Permanent Slugs:** Renaming a tenant slug is not supported. If it becomes necessary, an alias and redirect history will be required. Archived tenants permanently occupy their slugs.

@@ -72,12 +72,12 @@ This module serves as the core foundation of system security and is solely respo
 - `User.email` must be unique (case-insensitive).
 - A User cannot have more than 1 active session per device.
 - A User must have at most `MAX_ACTIVE_SESSIONS` active sessions.
-- `User.ownershipCount <= MAX_OWNED_ORGANIZATIONS`.
+- `User.ownershipCount <= MAX_OWNED_tenantS`.
 - `User.membershipCount <= MAX_MEMBERSHIPS`.
 - If `User.state == Deactivated`:
   - All user sessions must be immediately `Revoked`.
-  - For every associated Membership, either `Organization.archived == true` **OR** `Membership.state == Suspended`.
-  - A deactivated User cannot own any active Organization.
+  - For every associated Membership, either `tenant.archived == true` **OR** `Membership.state == Suspended`.
+  - A deactivated User cannot own any active tenant.
 
 ---
 
@@ -136,8 +136,8 @@ This module serves as the core foundation of system security and is solely respo
 - **Actor:** User
 - **Target:** User
 - **Preconditions:**
-  - For every owned organization, `Organization.archived == true` **OR** `Membership.state == Suspended`
-  - Every `Membership.role != OrgOwner` when `Organization.archived == false`
+  - For every owned tenant, `tenant.archived == true` **OR** `Membership.state == Suspended`
+  - Every `Membership.role != tenantOwner` when `tenant.archived == false`
 - **Effects:**
   - `User.state = Deactivated`
   - Revoke all active sessions belonging to User

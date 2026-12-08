@@ -47,7 +47,7 @@ System Processes are asynchronous, automated, or background actions executed by 
 #### Process: `RebuildCounters`
 
 - **Purpose:** Periodic or on-demand repair of counter drift across aggregates.
-- **Target Aggregates:** `User.ownershipCount`, `User.membershipCount`, `Organization.memberCount`
+- **Target Aggregates:** `User.ownershipCount`, `User.membershipCount`, `Tenant.memberCount`
 - **Execution Strategy:**
   - Recalculate true counts directly from the `Membership` collection.
   - Compare calculated values against cached aggregate counters.
@@ -56,10 +56,10 @@ System Processes are asynchronous, automated, or background actions executed by 
 #### Process: `EnsureSingleOwner`
 
 - **Trigger:** Invariant check following any `Membership` state change or `TransferOwnership` execution.
-- **Check:** Assert that `Organization` has exactly 1 active `Owner`.
+- **Check:** Assert that `Tenant` has exactly 1 active `Owner`.
 - **Failure Mitigation:**
   - Log a critical domain error.
-  - Block further write operations on the target `Organization` until manually or automatically reconciled.
+  - Block further write operations on the target `Tenant` until manually or automatically reconciled.
 
 ---
 
@@ -75,10 +75,10 @@ System Processes are asynchronous, automated, or background actions executed by 
 #### Process: `RevokeTenantSessionOnMembershipChange`
 
 - **Trigger:** Domain events `MembershipSuspended` or `MembershipRemoved`
-- **Target:** Active user sessions bound to the affected `Organization`
+- **Target:** Active user sessions bound to the affected `Tenant`
 - **Effects:**
   - Downgrade active `TenantBound` sessions back to base `Identity` sessions.
-  - Force tenant re-selection if the user attempts to act within that organization scope.
+  - Force tenant re-selection if the user attempts to act within that Tenant scope.
 
 ---
 
@@ -88,14 +88,14 @@ System Processes are asynchronous, automated, or background actions executed by 
 
 - **Trigger:** Domain event `InvitationAccepted`
 - **Effects:**
-  - Create active `Membership` entity within the target `Organization`.
-  - Atomically increment `Organization.memberCount` and `User.membershipCount`.
+  - Create active `Membership` entity within the target `Tenant`.
+  - Atomically increment `Tenant.memberCount` and `User.membershipCount`.
 
-#### Process: `OnOrganizationArchived`
+#### Process: `OnTenantArchived`
 
-- **Trigger:** Domain event `OrganizationArchived`
+- **Trigger:** Domain event `TenantArchived`
 - **Effects:**
-  - Invalidate active session scopes bound to the archived organization.
+  - Invalidate active session scopes bound to the archived Tenant.
   - Enforce read-only state across all nested resources (Teams, Projects, Memberships).
 
 ---

@@ -136,7 +136,7 @@ Responsibilities:
 
 Key aggregates:
 
-- Organization
+- tenant
 - Project
 - Board
 - Task
@@ -160,7 +160,7 @@ Responsibilities:
 Characteristics:
 
 - Used by application layer
-- Context-aware (organization, project, board)
+- Context-aware (tenant, project, board)
 - No knowledge of UI
 
 ---

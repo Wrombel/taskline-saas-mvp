@@ -69,7 +69,7 @@
 - **Errors:**
   - `MembershipNotFound` (`NOT_FOUND`)
   - `MembershipNotActive` (`DOMAIN`)
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `SessionNotActive` (`DOMAIN`)
 
 #### Command: `LogoutUser`
@@ -85,34 +85,34 @@
 
 ---
 
-### Organization Commands
+### Tenant Commands
 
-#### Command: `CreateOrganization`
+#### Command: `CreateTenant`
 
 - **Errors:**
   - `OwnershipLimitReached` (`DOMAIN`)
   - `UserNotActive` (`DOMAIN`)
   - `ConcurrentModification` (`CONCURRENCY`)
 
-#### Command: `ArchiveOrganization`
+#### Command: `ArchiveTenant`
 
 - **Errors:**
-  - `OrganizationNotFound` (`NOT_FOUND`)
-  - `OrganizationAlreadyArchived` (`DOMAIN`)
+  - `TenantNotFound` (`NOT_FOUND`)
+  - `TenantAlreadyArchived` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
   - `NotOwner` (`AUTHORIZATION`)
   - `ConcurrentModification` (`CONCURRENCY`)
 
-#### Command: `RestoreOrganization`
+#### Command: `RestoreTenant`
 
 - **Errors:**
-  - `OrganizationNotFound` (`NOT_FOUND`)
-  - `OrganizationNotArchived` (`DOMAIN`)
+  - `TenantNotFound` (`NOT_FOUND`)
+  - `TenantNotArchived` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
   - `OwnerNotActive` (`DOMAIN`)
   - `ConcurrentModification` (`CONCURRENCY`)
 
-#### Command: `ChangeOrganizationRole`
+#### Command: `ChangeTenantRole`
 
 - **Errors:**
   - `MembershipNotFound` (`NOT_FOUND`)
@@ -120,13 +120,13 @@
   - `InvalidRoleTransition` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
   - `CannotModifyOwnerRole` (`DOMAIN`)
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `ConcurrentModification` (`CONCURRENCY`)
 
 #### Command: `TransferOwnership`
 
 - **Errors:**
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `TargetNotAdmin` (`DOMAIN`)
   - `MembershipNotActive` (`DOMAIN`)
   - `OwnershipLimitReached` (`DOMAIN`)
@@ -143,7 +143,7 @@
   - `InvitationNotFound` (`NOT_FOUND`)
   - `InvitationExpired` (`DOMAIN`)
   - `MembershipAlreadyExists` (`DOMAIN`)
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `ConcurrentModification` (`CONCURRENCY`)
 
 #### Command: `SuspendMembership`
@@ -160,7 +160,7 @@
 - **Errors:**
   - `MembershipNotFound` (`NOT_FOUND`)
   - `MembershipNotSuspended` (`DOMAIN`)
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
 
 #### Command: `RemoveMember`
@@ -179,7 +179,7 @@
 #### Command: `CreateInvitation`
 
 - **Errors:**
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `InvitationAlreadyExists` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
   - `InvalidInvitationTarget` (`VALIDATION`)
@@ -193,7 +193,7 @@
 #### Command: `CreateTeam`
 
 - **Errors:**
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `TeamNameAlreadyExists` (`DOMAIN`)
   - `TeamLimitReached` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
@@ -210,7 +210,7 @@
 - **Errors:**
   - `TeamNotFound` (`NOT_FOUND`)
   - `TeamNotArchived` (`DOMAIN`)
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
 
 ---
@@ -244,7 +244,7 @@
 #### Command: `CreateProject`
 
 - **Errors:**
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `TeamNotFound` (`NOT_FOUND`)
   - `ProjectLimitReached` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
@@ -261,7 +261,7 @@
 - **Errors:**
   - `ProjectNotFound` (`NOT_FOUND`)
   - `ProjectNotArchived` (`DOMAIN`)
-  - `OrganizationArchived` (`DOMAIN`)
+  - `TenantArchived` (`DOMAIN`)
   - `PermissionDenied` (`AUTHORIZATION`)
 
 ---

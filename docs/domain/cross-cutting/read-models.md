@@ -16,18 +16,18 @@ Our system maintains a strict and clear separation between write and read operat
 
 ## 3. Proposed Read Models
 
-### 3.1. UserOrganizationsView
+### 3.1. UserTenantsView
 
-Aggregates user data with their associated organizations.
+Aggregates user data with their associated Tenants.
 
-- **Sources:** `Membership` + `Organization`
+- **Sources:** `Membership` + `Tenant`
 
 ```json
 {
   "userId": "...",
-  "organizations": [
+  "Tenants": [
     {
-      "organizationId": "...",
+      "TenantId": "...",
       "name": "...",
       "role": "Owner|Admin|Member",
       "state": "Active|Suspended",
@@ -37,13 +37,13 @@ Aggregates user data with their associated organizations.
 }
 ```
 
-### 3.2. OrganizationMembersView
+### 3.2. TenantMembersView
 
-Displays all members associated with a specific organization.
+Displays all members associated with a specific Tenant.
 
 ```json
 {
-  "organizationId": "...",
+  "TenantId": "...",
   "members": [
     {
       "userId": "...",
@@ -62,7 +62,7 @@ Aggregates team details, including its assigned members and projects.
 ```json
 {
   "teamId": "...",
-  "organizationId": "...",
+  "TenantId": "...",
   "members": [...],
   "projects": [...]
 }
@@ -70,13 +70,13 @@ Aggregates team details, including its assigned members and projects.
 
 ### 3.4. ProjectView
 
-Represents a project, its parent team and organization, along with member roles.
+Represents a project, its parent team and Tenant, along with member roles.
 
 ```json
 {
   "projectId": "...",
   "teamId": "...",
-  "organizationId": "...",
+  "TenantId": "...",
   "members": [...],
   "role": "ProjectAdmin"
 }
@@ -90,7 +90,7 @@ Holds the current active session state, context, and permissions for a user.
 {
   "sessionId": "...",
   "userId": "...",
-  "activeOrganization": "...",
+  "activeTenant": "...",
   "permissions": [...]
 }
 ```

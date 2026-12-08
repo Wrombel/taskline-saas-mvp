@@ -17,11 +17,11 @@ The following events are critical to track, tailored specifically to your system
 - `Email change`
 - `Session revoke`
 
-### 2.2 Organization Lifecycle
+### 2.2 Tenant Lifecycle
 
-- `OrganizationCreated`
-- `OrganizationArchived`
-- `OrganizationRestored`
+- `TenantCreated`
+- `TenantArchived`
+- `TenantRestored`
 - `OwnershipTransferred`
 
 ### 2.3 Membership
@@ -55,7 +55,7 @@ The data structure for an audit log entry should be structured as follows:
   "timestamp": "...",
   "actorId": "...",
   "targetId": "...",
-  "organizationId": "...",
+  "TenantId": "...",
   "metadata": {
     "oldRole": "Admin",
     "newRole": "Member"
@@ -106,5 +106,5 @@ For the purposes of this portfolio project, the retention policy is simple:
 Because you have a very mature model, the components interact as follows:
 
 - **System Processes:** Ensure consistency and security (e.g., TTL, membership management, session handling).
-- **Read Models:** Aggregate data from Membership, Organization, Team, and Project to serve fast queries.
+- **Read Models:** Aggregate data from Membership, Tenant, Team, and Project to serve fast queries.
 - **Audit:** Logs every action that mutates access control or system state.

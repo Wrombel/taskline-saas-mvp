@@ -81,7 +81,7 @@ Responsibilities:
   Responsibilities:
 
 - Identity & Access
-- Organization / Tenant
+- tenant / Tenant
 - Collaboration
 - Notification triggering
 

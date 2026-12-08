@@ -10,7 +10,7 @@ flowchart LR
     %% Aktorzy
     TeamAdmin(("👑 TeamAdmin")):::actor
     ProjAdmin(("⚙️ ProjectAdmin")):::actor
-    OrgOwner(("🛡️ OrgOwner (bypass)")):::actor
+    TenantOwner(("🛡️ TenantOwner (bypass)")):::actor
 
     subgraph Collaboration Context Boundary
         direction TB
@@ -38,29 +38,29 @@ flowchart LR
     ProjAdmin --> C3 --> A2 --> E3
     ProjAdmin --> C4 --> A2 --> E4
 
-    %% Bypass dla OrgOwner
-    OrgOwner -.-> C2
-    OrgOwner -.-> C3
+    %% Bypass dla TenantOwner
+    TenantOwner -.-> C2
+    TenantOwner -.-> C3
 ```
 
 ## 0. Purpose
 
-This module represents the core domain that delivers direct business value to the end user. It is responsible for **work organization, project management, and progress tracking**. It operates exclusively on top of the secure context provided by the _Tenant Context_ (requiring an active _Tenant-bound Session_) and remains entirely unaware of global identity management. It answers the question: _"What are we working on, and who is allowed to view or modify it?"_.
+This module represents the core domain that delivers direct business value to the end user. It is responsible for **work Tenant, project management, and progress tracking**. It operates exclusively on top of the secure context provided by the _Tenant Context_ (requiring an active _Tenant-bound Session_) and remains entirely unaware of global identity management. It answers the question: _"What are we working on, and who is allowed to view or modify it?"_.
 
 ### Core Responsibilities
 
-- **Project Lifecycle:** Creating and managing projects assigned to specific teams within an organization.
+- **Project Lifecycle:** Creating and managing projects assigned to specific teams within an Tenant.
 - **Granular Access Control:** Enforcing fine-grained project permissions (`ProjectMembership`: `Admin`, `Contributor`, `Viewer`) to enable secure collaboration.
-- **Task Organization:** _(Roadmap)_ Structuring, assigning, and tracking tasks (`Tasks`/`Boards`) within active projects.
+- **Task Tenant:** _(Roadmap)_ Structuring, assigning, and tracking tasks (`Tasks`/`Boards`) within active projects.
 - **Operational Read Models:** Aggregating data for high-performance operational views (e.g., _MyWork_, _MyTeam_, _Project Board_).
 
 ---
 
 ## 1. Actors
 
-- **OrgMember**: A User holding an active membership in the Organization.
-- **OrgAdmin**: A User holding either the `Owner` or `Admin` role in the Organization.
-- **OrgOwner**: A User holding the `Owner` role in the Organization.
+- **TenantMember**: A User holding an active membership in the Tenant.
+- **TenantAdmin**: A User holding either the `Owner` or `Admin` role in the Tenant.
+- **TenantOwner**: A User holding the `Owner` role in the Tenant.
 - **TeamAdmin**: A User holding the `Admin` role within a specific Team.
 - **TeamMember**: A User holding a membership within a specific Team.
 - **ProjectAdmin**: A User holding the `Admin` role within a specific Project.
@@ -75,7 +75,7 @@ This module represents the core domain that delivers direct business value to th
 ### Team (Aggregate Root)
 
 - `Team.id` must be unique across the system.
-- Team name must be unique within the parent Organization.
+- Team name must be unique within the parent Tenant.
 - `Team.activeProjectCount <= MAX_PROJECT_COUNT - ACTIVE_PROJECT_COUNT`.
 - A Team cannot be deleted or archived if any associated Project is currently active and owned by it.
 
@@ -87,16 +87,16 @@ This module represents the core domain that delivers direct business value to th
 - `TeamMembership(userId, teamId)` pair must be unique.
 - `TeamMembership.state` $\in$ `{Active, Removed}`.
 - `TeamMembership.role` $\in$ `{Admin, Member}`.
-- Creating or maintaining a `TeamMembership` requires an active Organization Membership (`Membership.state == Active`).
+- Creating or maintaining a `TeamMembership` requires an active Tenant Membership (`Membership.state == Active`).
 
 ---
 
 ### Project (Aggregate Root)
 
 - `Project.id` must be unique across the system.
-- Project must belong to **exactly one** Organization.
+- Project must belong to **exactly one** Tenant.
 - Project must belong to **exactly one** Team.
-- A Project cannot exist, be created, or be activated if the parent Organization is archived (`Organization.archived == true`).
+- A Project cannot exist, be created, or be activated if the parent Tenant is archived (`Tenant.archived == true`).
 
 ---
 
@@ -105,7 +105,7 @@ This module represents the core domain that delivers direct business value to th
 - Represents explicit access rights for a `User` or `Team` within a `Project`.
 - `ProjectMembership(userId, projectId)` pair must be unique.
 - `ProjectMembership.role` $\in$ `{Admin, Contributor, Viewer}`.
-- Creating or maintaining a `ProjectMembership` requires an active Organization Membership (`Membership.state == Active`).
+- Creating or maintaining a `ProjectMembership` requires an active Tenant Membership (`Membership.state == Active`).
 - Access can be explicitly granted to individual Users or inherited via Team membership.
 
 ---
@@ -156,19 +156,19 @@ This module represents the core domain that delivers direct business value to th
 
 #### Command: `CreateTeam`
 
-- **Actor:** OrgAdmin / OrgOwner
-- **Target:** Organization / Team
+- **Actor:** TenantAdmin / TenantOwner
+- **Target:** Tenant / Team
 - **Preconditions:**
-  - `Organization.archived == false`
-  - `Team.name` is unique within the Organization
+  - `Tenant.archived == false`
+  - `Team.name` is unique within the Tenant
 - **Effects:**
   - Create `Team` (`state = Active`)
 - **Emit:** `TeamCreated`
-- **Errors:** `DuplicateTeamName`, `OrganizationArchived`
+- **Errors:** `DuplicateTeamName`, `TenantArchived`
 
 #### Command: `ArchiveTeam`
 
-- **Actor:** OrgAdmin / OrgOwner
+- **Actor:** TenantAdmin / TenantOwner
 - **Target:** Team
 - **Preconditions:**
   - `Team.archived == false`
@@ -180,15 +180,15 @@ This module represents the core domain that delivers direct business value to th
 
 #### Command: `RestoreTeam`
 
-- **Actor:** OrgAdmin / OrgOwner
+- **Actor:** TenantAdmin / TenantOwner
 - **Target:** Team
 - **Preconditions:**
   - `Team.archived == true`
-  - `Organization.archived == false`
+  - `Tenant.archived == false`
 - **Effects:**
   - `Team.archived = false`
 - **Emit:** `TeamRestored`
-- **Errors:** `OrganizationArchived`, `NotArchived`
+- **Errors:** `TenantArchived`, `NotArchived`
 
 ---
 
@@ -199,7 +199,7 @@ This module represents the core domain that delivers direct business value to th
 - **Actor:** TeamAdmin
 - **Target:** Team
 - **Preconditions:**
-  - Target User has active Organization Membership (`Membership.state == Active`)
+  - Target User has active Tenant Membership (`Membership.state == Active`)
   - `TeamMembership(userId, teamId)` does not exist
 - **Effects:**
   - Create `TeamMembership` (`state = Active`, `role = AssignedRole`)
@@ -238,14 +238,14 @@ This module represents the core domain that delivers direct business value to th
 - **Actor:** TeamAdmin
 - **Target:** Team
 - **Preconditions:**
-  - `Organization.archived == false`
+  - `Tenant.archived == false`
   - `Team.archived == false`
   - `Team.activeProjectCount < MAX_PROJECT_COUNT`
 - **Effects:**
   - Create `Project` (`state = Active`)
   - `Team.activeProjectCount += 1`
 - **Emit:** `ProjectCreated`
-- **Errors:** `OrganizationArchived`, `TeamArchived`, `ProjectLimitReached`
+- **Errors:** `TenantArchived`, `TeamArchived`, `ProjectLimitReached`
 
 #### Command: `ArchiveProject`
 
@@ -265,13 +265,13 @@ This module represents the core domain that delivers direct business value to th
 - **Target:** Project
 - **Preconditions:**
   - `Project.archived == true`
-  - `Organization.archived == false`
+  - `Tenant.archived == false`
   - `Team.archived == false`
 - **Effects:**
   - `Project.archived = false`
   - `Team.activeProjectCount += 1`
 - **Emit:** `ProjectRestored`
-- **Errors:** `OrganizationArchived`, `TeamArchived`, `NotArchived`
+- **Errors:** `TenantArchived`, `TeamArchived`, `NotArchived`
 
 ---
 
@@ -282,7 +282,7 @@ This module represents the core domain that delivers direct business value to th
 - **Actor:** ProjectAdmin
 - **Target:** Project
 - **Preconditions:**
-  - Target User has active Organization Membership (`Membership.state == Active`)
+  - Target User has active Tenant Membership (`Membership.state == Active`)
   - `ProjectMembership(userId, projectId)` does not exist
 - **Effects:**
   - Create `ProjectMembership` (`state = Active`, `role = AssignedRole`)
@@ -319,11 +319,11 @@ This module represents the core domain that delivers direct business value to th
 ### Team Events
 
 - **`TeamCreated`**  
-  _Payload:_ `teamId`, `organizationId`, `name`
+  _Payload:_ `teamId`, `TenantId`, `name`
 - **`TeamArchived`**  
-  _Payload:_ `teamId`, `organizationId`
+  _Payload:_ `teamId`, `TenantId`
 - **`TeamRestored`**  
-  _Payload:_ `teamId`, `organizationId`
+  _Payload:_ `teamId`, `TenantId`
 
 ---
 
@@ -341,11 +341,11 @@ This module represents the core domain that delivers direct business value to th
 ### Project Events
 
 - **`ProjectCreated`**  
-  _Payload:_ `projectId`, `teamId`, `organizationId`, `name`
+  _Payload:_ `projectId`, `teamId`, `TenantId`, `name`
 - **`ProjectArchived`**  
-  _Payload:_ `projectId`, `teamId`, `organizationId`
+  _Payload:_ `projectId`, `teamId`, `TenantId`
 - **`ProjectRestored`**  
-  _Payload:_ `projectId`, `teamId`, `organizationId`
+  _Payload:_ `projectId`, `teamId`, `TenantId`
 
 ---
 

@@ -18,7 +18,7 @@ Used for operations involving:
 
 ### 2. Optimistic Concurrency Control (OCC)
 
-Every aggregate root (`User`, `Organization`, `Membership`, `Project`) must maintain a concurrency field:
+Every aggregate root (`User`, `Tenant`, `Membership`, `Project`) must maintain a concurrency field:
 
 - `version` (`integer`) or `updatedAt` (`timestamp`)
 
@@ -26,10 +26,10 @@ Every aggregate root (`User`, `Organization`, `Membership`, `Project`) must main
 
 Unique compound indexes to eliminate "double create" race conditions:
 
-- `Membership(userId, organizationId)`
+- `Membership(userId, TenantId)`
 - `TeamMembership(userId, teamId)`
 - `ProjectMembership(userId, projectId)`
-- `Invitation(organizationId, targetEmail)`
+- `Invitation(TenantId, targetEmail)`
 
 ---
 
@@ -53,18 +53,18 @@ Every state modification on an aggregate root must enforce optimistic locking vi
   - Update `User.ownershipCount` for both users
   - Validate precondition: `targetUser.ownershipCount < MAX_OWNERSHIP_LIMIT`
 
-### CreateOrganization
+### CreateTenant
 
 - **Problem:** Concurrent requests exceeding the maximum allowed ownership limit.
 - **Solution:** Execute within a multi-document transaction:
   - Increment `User.ownershipCount` with condition (`WHERE ownershipCount < MAX`)
-  - Create `Organization` aggregate
+  - Create `Tenant` aggregate
   - Create initial `Membership` (`role = Owner`)
 
 ### AcceptInvitation
 
 - **Problem:** Double acceptance leading to duplicate membership records.
-- **Solution:** Compound unique index `(userId, organizationId)` combined with a transaction:
+- **Solution:** Compound unique index `(userId, TenantId)` combined with a transaction:
   - Create `Membership`
   - Mark `Invitation` as accepted
 
@@ -73,7 +73,7 @@ Every state modification on an aggregate root must enforce optimistic locking vi
 - **Problem:** Concurrent state updates corrupting membership transitions.
 - **Solution:** Update with explicit state precondition (`WHERE state == expectedState`).
 
-### Counter Synchronization (`User.ownershipCount`, `User.membershipCount`, `Organization.memberCount`)
+### Counter Synchronization (`User.ownershipCount`, `User.membershipCount`, `Tenant.memberCount`)
 
 - **Problem:** Counter drift caused by uncoordinated parallel writes.
 - **Solution:** **ALWAYS** execute within a multi-document transaction **OR** perform via atomic update operations with boundary constraints.
@@ -99,7 +99,7 @@ Guarantees that executing the exact same command multiple times produces the ide
 
 ### Idempotent Commands
 
-- **Commands:** `LogoutUser`, `RemoveMember`, `SuspendMembership`, `ArchiveOrganization`, `ArchiveProject`, `ArchiveTeam`
+- **Commands:** `LogoutUser`, `RemoveMember`, `SuspendMembership`, `ArchiveTenant`, `ArchiveProject`, `ArchiveTeam`
 - **Behavior:** If the target resource is already in the desired end state, the operation yields success without modifying state (no-op).
 
 ### Semi-Idempotent Commands (State-Dependent)
@@ -109,7 +109,7 @@ Guarantees that executing the exact same command multiple times produces the ide
 
 ### Non-Idempotent Commands (Protection Required)
 
-- **Commands:** `CreateOrganization`, `RegisterUser`, `CreateInvitation`, `AddTeamMember`, `AddProjectMember`
+- **Commands:** `CreateTenant`, `RegisterUser`, `CreateInvitation`, `AddTeamMember`, `AddProjectMember`
 - **Behavior:** High risk of entity duplication on retries. Must be guarded by database unique constraints or client-supplied idempotency keys.
 
 ---
@@ -127,11 +127,11 @@ Evaluate the aggregate's current state prior to applying command logic:
 
 Database unique indexes serve as the ultimate fallback defense against duplicate creation retries:
 
-- _Example:_ A duplicate `AcceptInvitation` request triggering `Membership(userId, organizationId)` unique index violation is caught and mapped to a successful no-op response.
+- _Example:_ A duplicate `AcceptInvitation` request triggering `Membership(userId, TenantId)` unique index violation is caught and mapped to a successful no-op response.
 
 ### 3. Idempotency Keys (`requestId`)
 
-Applied to resource creation commands (`CreateOrganization`, `TransferOwnership`):
+Applied to resource creation commands (`CreateTenant`, `TransferOwnership`):
 
 - A unique client-provided request identifier (`idempotencyKey` / `requestId`) cached at the API layer to intercept duplicate retries before reaching domain logic.
 

@@ -19,22 +19,22 @@ Permissions are formatted using the dot-notation convention: `<resource>.<action
 
 ## 1. Role-to-Permission Mappings
 
-### Organization Permissions (Tenant Domain)
+### Tenant Permissions (Tenant Domain)
 
 ### **TenantOwner**
 
-- **Permissions:** `organization.*`, `membership.*`, `invitation.*`, `team.*`, `project.*`, `ownership.transfer`
-- **Scope:** Full system bypass across all organization resources.
+- **Permissions:** `Tenant.*`, `membership.*`, `invitation.*`, `team.*`, `project.*`, `ownership.transfer`
+- **Scope:** Full system bypass across all Tenant resources.
 
 ### **TenantAdmin**
 
-- **Permissions:** `organization.read`, `membership.read`, `membership.suspend`, `membership.restore`, `membership.remove`, `membership.changeRole`, `invitation.create`, `team.create`, `team.archive`, `team.restore`
+- **Permissions:** `Tenant.read`, `membership.read`, `membership.suspend`, `membership.restore`, `membership.remove`, `membership.changeRole`, `invitation.create`, `team.create`, `team.archive`, `team.restore`
 - **Scope:** Administrative access excluding ownership transfer and owner removal.
 
 ### **TenantMember**
 
-- **Permissions:** `organization.read`, `membership.read` (self), `project.read` (assigned), `team.read` (assigned), `invitation.accept`, `organization.leave`
-- **Scope:** Base access for standard organization members.
+- **Permissions:** `Tenant.read`, `membership.read` (self), `project.read` (assigned), `team.read` (assigned), `invitation.accept`, `Tenant.leave`
+- **Scope:** Base access for standard Tenant members.
 
 ---
 
@@ -82,13 +82,13 @@ Permissions are formatted using the dot-notation convention: `<resource>.<action
 
 These rules enforce global invariants across all domains that cannot be expressed purely through static role-permission mappings:
 
-### 1. Organization Boundary
+### 1. Tenant Boundary
 
-An Actor can execute actions **only** within organizations where their `Membership.state == Active`.
+An Actor can execute actions **only** within Tenants where their `Membership.state == Active`.
 
 ### 2. Archived Resources Limit
 
-If `Organization.archived == true`, **all write operations** (`create`, `update`, `delete`, `archive`, `restore`) across all nested resources (Teams, Projects, Tasks) are strictly forbidden.
+If `Tenant.archived == true`, **all write operations** (`create`, `update`, `delete`, `archive`, `restore`) across all nested resources (Teams, Projects, Tasks) are strictly forbidden.
 
 ### 3. Suspended Membership Lockdown
 
@@ -102,11 +102,11 @@ If `Membership.state == Suspended`, all permissions are revoked immediately rega
 
 ### 5. Session Context Requirement
 
-An active `TenantBound` session is required to execute any command within an organization boundary.
+An active `TenantBound` session is required to execute any command within an Tenant boundary.
 
 ### 6. Self-Action Limitations
 
-- **Allowed Self-Actions:** A user can independently invoke `organization.leave` or update their own profile (`userProfile.update`).
+- **Allowed Self-Actions:** A user can independently invoke `Tenant.leave` or update their own profile (`userProfile.update`).
 - **Forbidden Self-Actions:** A user **cannot** modify their own role (`membership.changeRole`, `teamMembership.changeRole`, `projectMembership.changeRole`).
 
 ### 7. Project Privacy & Automatic Role Inheritance
@@ -120,7 +120,7 @@ Upon project creation:
 
 ### 8. CrossAgregate invariants
 
-- User cannot own more than MAX_OWNED_ORGANIZATIONS
-- Team.organizationId must equal Project.organizationId
+- User cannot own more than MAX_OWNED_TenantS
+- Team.TenantId must equal Project.TenantId
 - Project is owned exactly by 1 team
-- TeamMembership requires existing active Organization Membership
+- TeamMembership requires existing active Tenant Membership
