@@ -39,6 +39,7 @@ export type AddTenantHandler = (userId: UserId, request: CreateTenantRequest) =>
 const toTenantCache = (tenant: Tenant) => ({
   tenantId: tenant.id,
   status: tenant.status,
+  version: tenant.version,
   slug: tenant.slug,
   name: tenant.name,
 });
@@ -48,6 +49,7 @@ const toMembershipCache = (membership: Membership) => ({
   userId: membership.userId,
   tenantId: membership.tenantId,
   tenantRole: membership.tenantRole,
+  version: membership.version,
   teamAccesses: membership.teamAccesses,
   status: membership.status,
 });
@@ -100,6 +102,7 @@ export const createAddTenantHandler = ({
             logger.warn({ err: error, membershipId: membership.id }, "Failed to write membership cache; continuing");
             return okAsync(undefined);
           }),
-        ),
+        )
+        .map(() => undefined),
     );
   });

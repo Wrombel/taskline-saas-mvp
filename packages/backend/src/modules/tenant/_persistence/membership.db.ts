@@ -7,6 +7,7 @@ export const MembershipDbSchema = z.object({
   userId: z.instanceof(ObjectId),
   tenantId: z.instanceof(ObjectId),
   tenantRole: TenantRoleSchema,
+  version: z.number().int().nonnegative(),
   teamAccesses: z.array(
     z.object({
       teamId: z.instanceof(ObjectId),

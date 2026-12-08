@@ -20,6 +20,7 @@ export const MembershipSchema = z.object({
   userId: UserIdSchema,
   tenantId: TenantIdSchema,
   tenantRole: TenantRoleSchema,
+  version: z.number().int().nonnegative(),
   teamAccesses: z.array(TeamAccessSchema),
   status: MembershipStateSchema,
   invitedBy: UserIdSchema,

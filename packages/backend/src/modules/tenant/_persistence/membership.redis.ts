@@ -6,6 +6,7 @@ export const MembershipRedisSchema = MembershipSchema.pick({
   userId: true,
   tenantId: true,
   tenantRole: true,
+  version: true,
   teamAccesses: true,
   status: true,
 });

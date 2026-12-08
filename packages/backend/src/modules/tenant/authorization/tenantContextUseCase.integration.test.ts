@@ -48,14 +48,14 @@ const buildUseCase = () => {
       get: (slug) => okAsync(tenantCache.get(slug) ?? null),
       set: (slug, value) => {
         tenantCache.set(slug, value);
-        return okAsync(undefined);
+        return okAsync(true);
       },
     },
     membershipStore: {
       get: (tenantId, userId) => okAsync(membershipCache.get(`${tenantId}:${userId}`) ?? null),
       set: (tenantId, userId, value) => {
         membershipCache.set(`${tenantId}:${userId}`, value);
-        return okAsync(undefined);
+        return okAsync(true);
       },
     },
     tenantRepository: createTenantRepository({ tenantsCollection: tenants }),
@@ -72,6 +72,7 @@ const insertTenantAndMembership = async (tenantStatus: TenantDb["status"], role:
     _id: tenantId,
     slug: "ada-workspace",
     name: "Ada Workspace",
+    version: 1,
     memberCount: 1,
     status: tenantStatus,
     createdAt: now,
@@ -82,6 +83,7 @@ const insertTenantAndMembership = async (tenantStatus: TenantDb["status"], role:
     userId,
     tenantId,
     tenantRole: role,
+    version: 1,
     teamAccesses: [],
     status: "active",
     invitedBy: userId,

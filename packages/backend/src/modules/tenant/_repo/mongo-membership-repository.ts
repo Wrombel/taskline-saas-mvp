@@ -29,6 +29,7 @@ export const createMembershipRepository = ({ membershipsCollection }: Dependenci
             userId: UserId(membershipDb.userId.toString()),
             tenantId: TenantId(membershipDb.tenantId.toString()),
             tenantRole: membershipDb.tenantRole,
+            version: membershipDb.version,
             teamAccesses: membershipDb.teamAccesses.map(({ teamId, teamRole }) => ({
               teamId: TeamId(teamId.toString()),
               teamRole,

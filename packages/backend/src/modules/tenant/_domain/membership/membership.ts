@@ -15,6 +15,7 @@ export const makePrepareMembership = (
   userId: membershipInfo.userId,
   tenantId: membershipInfo.tenantId,
   tenantRole: membershipInfo.tenantRole,
+  version: 1,
   teamAccesses: membershipInfo.teamAccesses,
   status: MEMBERSHIP_STATUS.INVITED,
   invitedBy: membershipInfo.invitedBy,

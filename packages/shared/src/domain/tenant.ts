@@ -15,6 +15,7 @@ export const TenantSchema = z.object({
   id: TenantIdSchema,
   slug: TenantSlugSchema,
   name: z.string(),
+  version: z.number().int().nonnegative(),
   memberCount: z.number().int().nonnegative(),
   status: TenantStateSchema,
   createdAt: z.date(),

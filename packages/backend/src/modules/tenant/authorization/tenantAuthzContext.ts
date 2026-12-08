@@ -4,6 +4,7 @@ import { TenantIdSchema, TenantSlugSchema, TenantStateSchema } from "@project/sh
 export const TenantAuthzContextSchema = z.object({
   tenantId: TenantIdSchema,
   status: TenantStateSchema,
+  version: z.number().int().nonnegative(),
   slug: TenantSlugSchema,
   name: z.string(),
 });

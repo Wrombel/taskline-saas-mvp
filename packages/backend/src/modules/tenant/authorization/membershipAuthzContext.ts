@@ -6,6 +6,7 @@ export const MembershipAuthzContextSchema = MembershipSchema.pick({
   userId: true,
   tenantId: true,
   tenantRole: true,
+  version: true,
   teamAccesses: true,
   status: true,
 });

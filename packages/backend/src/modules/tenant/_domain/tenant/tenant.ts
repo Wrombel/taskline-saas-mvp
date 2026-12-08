@@ -14,6 +14,7 @@ export const makePrepareTenant = (tenantInfo: TenantInfo, generateTenantId: () =
     id: generateTenantId(),
     slug: tenantInfo.slug,
     name: tenantInfo.name,
+    version: 1,
     memberCount: 1,
     status: TENANT_STATUS.ACTIVE,
     createdAt: now,

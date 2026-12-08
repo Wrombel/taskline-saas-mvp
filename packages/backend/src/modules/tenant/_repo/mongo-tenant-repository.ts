@@ -27,7 +27,7 @@ export const tenantAuthzContextBySlug = (
   slug: TenantSlug,
 ): ResultAsync<TenantAuthzContext | null, DatabaseError> =>
   ResultAsync.fromPromise(
-    collection.findOne({ slug }, { projection: { _id: 1, slug: 1, name: 1, status: 1 } }),
+    collection.findOne({ slug }, { projection: { _id: 1, slug: 1, name: 1, status: 1, version: 1 } }),
     createDatabaseError,
   ).map((tenantDb) =>
     tenantDb
@@ -36,6 +36,7 @@ export const tenantAuthzContextBySlug = (
           slug: tenantDb.slug as TenantSlug,
           name: tenantDb.name,
           status: tenantDb.status,
+          version: tenantDb.version,
         }
       : null,
   );

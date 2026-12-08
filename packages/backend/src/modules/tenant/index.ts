@@ -23,6 +23,7 @@ import { createTenantContextUseCase } from "./authorization/tenantContextUseCase
 import { createFreshTenantContextUseCase } from "./authorization/freshTenantContextUseCase.js";
 import { createAuthorizationUseCase } from "./authorization/authorizationUseCase.js";
 import { createTenantGuard } from "../../http/guards/tenant.guard.js";
+import { createUserStateGuard } from "../../http/guards/userState.guard.js";
 import type { TenantDb } from "./_persistence/tenant.db.js";
 import type { MembershipDb } from "./_persistence/membership.db.js";
 import { Action } from "@project/shared";
@@ -38,6 +39,7 @@ type Dependencies = {
 export type TenantModule = {
   router: Router;
   initDatabase: () => Promise<void>;
+  userStateGuard: (action: Action) => RequestHandler;
   tenantGuard: (action: Action) => RequestHandler;
   freshTenantGuard: (action: Action) => RequestHandler;
 };
@@ -67,6 +69,7 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
     membershipRepository,
   });
   const authorize = createAuthorizationUseCase();
+  const userStateGuard = createUserStateGuard;
   const tenantGuard = (action: Action) => createTenantGuard({ getTenantContext, authorize }, action);
   const getFreshTenantContext = createFreshTenantContextUseCase(tenantMembershipQueryRepository);
   const freshTenantGuard = (action: Action) =>
@@ -98,5 +101,5 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
   router.get("/memberships", getUserMembershipsController);
   router.get("/:slug/me", tenantGuard(Action.TenantRead), getTenantActionsController);
 
-  return { router, initDatabase, tenantGuard, freshTenantGuard };
+  return { router, initDatabase, userStateGuard, tenantGuard, freshTenantGuard };
 };

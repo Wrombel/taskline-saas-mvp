@@ -31,43 +31,69 @@ export const createTenantContextUseCase = ({
   tenantRepository,
   membershipRepository,
 }: Dependencies) =>
-  (slug: TenantSlug, userId: UserId): ResultAsync<TenantContext, TenantContextError> =>
-    tenantStore.get(slug).andThen((cachedTenant) => {
-      const tenantResult = cachedTenant
-        ? okAsync({
-            tenantId: cachedTenant.tenantId,
-            status: cachedTenant.status,
-            slug: cachedTenant.slug,
-            name: cachedTenant.name,
-          } satisfies TenantAuthzContext)
-        : tenantRepository.tenantAuthzContextBySlug(slug).andThen((tenant) => {
-            if (!tenant) {
-              return errAsync(createUnauthorizedError("Tenant is unavailable."));
-            }
-            return tenant.status === "active" ? tenantStore.set(slug, tenant).map(() => tenant) : okAsync(tenant);
-          });
-
-      return tenantResult.andThen((tenant) =>
-        membershipStore.get(tenant.tenantId, userId).andThen((cachedMembership) => {
-          const membershipResult = cachedMembership
-            ? okAsync(cachedMembership)
-            : membershipRepository.findMembershipAuthzContext(tenant.tenantId, userId).andThen((membership) => {
-                if (!membership) {
-                  return errAsync(createUnauthorizedError("Tenant membership required."));
-                }
-                return membership.status === "active"
-                  ? membershipStore.set(tenant.tenantId, userId, membership).map(() => membership)
-                  : okAsync(membership);
-              });
-
-          return membershipResult.andThen((membership) => {
-            const isReadOnly = tenant.status !== "active" && membership.tenantRole === "TenantOwner";
-            if (tenant.status !== "active" && !isReadOnly) {
-              return errAsync(createUnauthorizedError("Tenant is unavailable."));
-            }
-            const tenantRole: Role = isReadOnly ? "TenantViewer" : membership.tenantRole;
-            return okAsync({ tenant, membership: { ...membership, tenantRole } });
-          });
-        }),
+  (slug: TenantSlug, userId: UserId): ResultAsync<TenantContext, TenantContextError> => {
+    const fetchTenantFromMongo = () =>
+      tenantRepository.tenantAuthzContextBySlug(slug).andThen((tenant) =>
+        tenant ? okAsync(tenant) : errAsync(createUnauthorizedError("Tenant is unavailable.")),
       );
+
+    const readWinningTenantOrMongo = () =>
+      tenantStore
+        .get(slug)
+        .orElse(() => okAsync(null))
+        .andThen((winner) => (winner ? okAsync(winner satisfies TenantAuthzContext) : fetchTenantFromMongo()));
+
+    const resolveTenant = () =>
+      tenantStore
+        .get(slug)
+        .orElse(() => okAsync(null))
+        .andThen((cached) => {
+          if (cached) return okAsync(cached satisfies TenantAuthzContext);
+          return fetchTenantFromMongo().andThen((tenant) => {
+            if (tenant.status !== "active") return okAsync(tenant);
+            return tenantStore
+              .set(slug, tenant)
+              .orElse(() => okAsync(true))
+              .andThen((written) => (written ? okAsync(tenant) : readWinningTenantOrMongo()));
+          });
+        });
+
+    return resolveTenant().andThen((tenant) => {
+      const fetchMembershipFromMongo = () =>
+        membershipRepository.findMembershipAuthzContext(tenant.tenantId, userId).andThen((membership) =>
+          membership ? okAsync(membership) : errAsync(createUnauthorizedError("Tenant membership required.")),
+        );
+
+      const readWinningMembershipOrMongo = () =>
+        membershipStore
+          .get(tenant.tenantId, userId)
+          .orElse(() => okAsync(null))
+          .andThen((winner) =>
+            winner ? okAsync(winner satisfies MembershipAuthzContext) : fetchMembershipFromMongo(),
+          );
+
+      const resolveMembership = () =>
+        membershipStore
+          .get(tenant.tenantId, userId)
+          .orElse(() => okAsync(null))
+          .andThen((cached) => {
+            if (cached) return okAsync(cached satisfies MembershipAuthzContext);
+            return fetchMembershipFromMongo().andThen((membership) => {
+              if (membership.status !== "active") return okAsync(membership);
+              return membershipStore
+                .set(tenant.tenantId, userId, membership)
+                .orElse(() => okAsync(true))
+                .andThen((written) => (written ? okAsync(membership) : readWinningMembershipOrMongo()));
+            });
+          });
+
+      return resolveMembership().andThen((membership) => {
+        const isReadOnly = tenant.status !== "active" && membership.tenantRole === "TenantOwner";
+        if (tenant.status !== "active" && !isReadOnly) {
+          return errAsync(createUnauthorizedError("Tenant is unavailable."));
+        }
+        const tenantRole: Role = isReadOnly ? "TenantViewer" : membership.tenantRole;
+        return okAsync({ tenant, membership: { ...membership, tenantRole } });
+      });
     });
+  };

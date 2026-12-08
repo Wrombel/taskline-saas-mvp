@@ -5,6 +5,7 @@ export const TenantDbSchema = z.object({
   _id: z.instanceof(ObjectId),
   slug: z.string(),
   name: z.string(),
+  version: z.number().int().nonnegative(),
   memberCount: z.number().int().nonnegative(),
   status: TenantStateSchema,
   createdAt: z.date(),

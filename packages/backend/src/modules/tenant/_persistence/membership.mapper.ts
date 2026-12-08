@@ -19,6 +19,7 @@ export const MembershipMapper = {
           userId: UserId(validDoc.userId.toString()),
           tenantId: TenantId(validDoc.tenantId.toString()),
           tenantRole: validDoc.tenantRole,
+          version: validDoc.version,
           teamAccesses: validDoc.teamAccesses.map(({ teamId, teamRole }) => ({
             teamId: TeamId(teamId.toString()),
             teamRole,
@@ -40,6 +41,7 @@ export const MembershipMapper = {
       userId: new ObjectId(domain.userId),
       tenantId: new ObjectId(domain.tenantId),
       tenantRole: domain.tenantRole,
+      version: domain.version,
       teamAccesses: domain.teamAccesses.map(({ teamId, teamRole }) => ({
         teamId: new ObjectId(teamId),
         teamRole,
