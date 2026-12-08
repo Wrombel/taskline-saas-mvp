@@ -4,7 +4,6 @@ import { SessionVersion } from "@project/shared";
 import type { UserId } from "@project/shared";
 import { redisCall, parseRedisValue } from "#helpers";
 import { AuthStateSchema } from "../../authenticate/auth-state.js";
-import type { AuthState } from "../../authenticate/auth-state.js";
 import type { UserAuthStateStore } from "./UserAuthStateStore.js";
 
 const USER_AUTH_STATE_TTL_SECONDS = 300;

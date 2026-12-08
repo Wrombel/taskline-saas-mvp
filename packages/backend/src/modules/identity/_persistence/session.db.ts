@@ -15,5 +15,4 @@ export const SessionDbSchema = z.object({
   maxExpiresAt: z.date(),
 });
 
-// Generowanie typu TypeScript z Zod:
 export type SessionDb = z.infer<typeof SessionDbSchema>;

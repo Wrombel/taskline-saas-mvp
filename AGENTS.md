@@ -10,5 +10,5 @@ Prefer:
 - explicit dependencies,
 - Result-based error handling where already established,
 - small focused modules.
-
-Do not introduce class-heavy OOP patterns unless explicitly requested or required by an existing library/framework.
+- Always import and use centralized as const objects for all domain statuses, roles, and types across business logic, database queries, and index definitions.
+- Do not introduce class-heavy OOP patterns unless explicitly requested or required by an existing library/framework.

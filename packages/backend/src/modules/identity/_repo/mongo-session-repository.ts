@@ -7,7 +7,7 @@ import type { Session, SessionId, UserId, HashSessionToken } from "@project/shar
 import type { SessionRepository } from "./session-repository.js";
 import type { DatabaseError, MappingError } from "#infrastructure";
 import type { SessionDb } from "../_persistence/session.db.js";
-
+import { SESSION_STATUS } from "@project/shared";
 type SessionCollection = Collection<SessionDb>;
 
 export const createSession = (
@@ -28,7 +28,7 @@ export const revokeSession = (
   return ResultAsync.fromPromise(
     collection.findOneAndUpdate(
       { sessionHash },
-      { $set: { status: "revoked" } },
+      { $set: { status: SESSION_STATUS.REVOKED } },
       { returnDocument: "after" },
     ),
     createDatabaseError,
@@ -73,7 +73,7 @@ export const findActiveByHashSession = (
   return ResultAsync.fromPromise(
     collection.findOne({
       sessionHash,
-      status: "active",
+      status: SESSION_STATUS.ACTIVE,
       expiresAt: { $gt: now },
       maxExpiresAt: { $gt: now },
     }),
@@ -90,7 +90,7 @@ export const findAllActiveByUserIdSession = (
     collection
       .find({
         userId: new ObjectId(userId),
-        status: "active",
+        status: SESSION_STATUS.ACTIVE,
         expiresAt: { $gt: now },
         maxExpiresAt: { $gt: now },
       })

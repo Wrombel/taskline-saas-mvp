@@ -1,3 +1,4 @@
+import { SESSION_STATUS } from "@project/shared";
 import type { HashSessionToken } from "@project/shared";
 import type { RawSessionToken } from "#infrastructure";
 import type { AppConfig } from "#config";
@@ -14,10 +15,7 @@ export type SessionFactory = {
     deviceInfo: string,
     sessionVersion: SessionVersion,
   ): { rawToken: string; session: Session };
-  calculateSlidingExpiration(
-    session: Pick<Session, "expiresAt" | "maxExpiresAt">,
-    now?: Date,
-  ): Date | null;
+  calculateSlidingExpiration(session: Pick<Session, "expiresAt" | "maxExpiresAt">, now?: Date): Date | null;
 };
 
 export const makeCalculateSlidingExpiration = (
@@ -62,7 +60,7 @@ export const makePrepareSession = (
       sessionHash: tokenHash,
       rawUserAgent: userAgent,
       deviceInfo: deviceInfo,
-      status: "active",
+      status: SESSION_STATUS.ACTIVE,
       version: sessionVersion,
       createdAt: now,
       expiresAt: new Date(now.getTime() + SLIDING_MS),

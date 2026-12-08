@@ -8,6 +8,10 @@ export const TENANT_ROLE = {
   ADMIN: "TenantAdmin",
   MEMBER: "TenantMember",
 } as const;
+
+export const TENANT_DYNAMIC_ROLE = {
+  VIEWER: "TenantViewer",
+} as const;
 export const TenantRoleSchema = z.enum(TENANT_ROLE);
 
 const TeamAccessSchema = z.object({

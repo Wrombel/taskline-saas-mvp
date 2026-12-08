@@ -2,7 +2,6 @@ import { Result, ResultAsync, err, ok } from "neverthrow";
 import { Collection, MongoServerError, ObjectId } from "mongodb";
 import { createUserAlreadyExistsError } from "../_domain/user/user.errors.js";
 import { createDatabaseError, createMappingError } from "#infrastructure";
-import { logger } from "#http";
 import { UserMapper } from "../_persistence/user.mapper.js";
 import { AuthStateSchema } from "../authenticate/auth-state.js";
 import { GetUserProfileSchema } from "@project/shared";
@@ -102,7 +101,7 @@ export const findUserAuthByEmail = (
 ): ResultAsync<UserAuth | null, DatabaseError | MappingError> =>
   ResultAsync.fromPromise(
     collection.findOne(
-      { email, status: { $ne: "deactivated" } },
+      { email, status: { $ne: USER_STATUS.DEACTIVATED } },
       { projection: { _id: 1, email: 1, hashedPassword: 1, status: 1, sessionVersion: 1 } },
     ),
     createDatabaseError,

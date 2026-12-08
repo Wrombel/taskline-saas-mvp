@@ -1,4 +1,5 @@
 import { okAsync, type ResultAsync } from "neverthrow";
+import { SESSION_STATUS } from "@project/shared";
 import type { HashSessionToken } from "@project/shared";
 import type { DatabaseError, MappingError, RawSessionToken } from "#infrastructure";
 import type { SessionRepository } from "../_repo/session-repository.js";
@@ -13,26 +14,26 @@ type Dependencies = {
 
 export type LogoutHandler = (rawToken: RawSessionToken) => ResultAsync<void, DatabaseError | MappingError>;
 
-export const createLogoutHandler = ({
-  hashToken,
-  sessionRepository,
-  sessionStore,
-}: Dependencies): LogoutHandler =>
+export const createLogoutHandler =
+  ({ hashToken, sessionRepository, sessionStore }: Dependencies): LogoutHandler =>
   (rawToken) => {
     const sessionHash = hashToken(rawToken);
 
     return sessionRepository.revoke(sessionHash).andThen((revokedSession) => {
       if (!revokedSession) return okAsync(undefined);
-      return sessionStore.set(sessionHash, {
-        sessionId: revokedSession.id,
-        userId: revokedSession.userId,
-        status: "revoked",
-        cachedSessionVersion: revokedSession.version,
-        expiresAt: revokedSession.expiresAt,
-        maxExpiresAt: revokedSession.maxExpiresAt,
-      }).orElse((error) => {
-        logger.warn({ err: error, sessionHash }, "Failed to invalidate session cache; continuing");
-        return okAsync(undefined);
-      }).map(() => undefined);
+      return sessionStore
+        .set(sessionHash, {
+          sessionId: revokedSession.id,
+          userId: revokedSession.userId,
+          status: SESSION_STATUS.REVOKED,
+          cachedSessionVersion: revokedSession.version,
+          expiresAt: revokedSession.expiresAt,
+          maxExpiresAt: revokedSession.maxExpiresAt,
+        })
+        .orElse((error) => {
+          logger.warn({ err: error, sessionHash }, "Failed to invalidate session cache; continuing");
+          return okAsync(undefined);
+        })
+        .map(() => undefined);
     });
   };

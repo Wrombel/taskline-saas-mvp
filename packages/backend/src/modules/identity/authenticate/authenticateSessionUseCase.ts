@@ -1,4 +1,6 @@
 import { ResultAsync, okAsync } from "neverthrow";
+import { SESSION_STATUS, USER_STATUS } from "@project/shared";
+import type { UserState } from "@project/shared";
 import type { HashSessionToken } from "@project/shared";
 import type { RawSessionToken } from "#infrastructure";
 import type { Session } from "@project/shared";
@@ -14,6 +16,8 @@ import type { AuthState } from "./auth-state.js";
 type AuthenticateResult = {
   authContext: AuthContext;
 };
+
+const AUTHENTICATABLE_USER_STATUSES: UserState[] = [USER_STATUS.ACTIVE, USER_STATUS.UNVERIFIED];
 
 export type AuthError = { _tag: "AuthenticationUnavailable"; cause: unknown };
 
@@ -73,7 +77,7 @@ export const createAuthenticateSessionUseCase =
         if (!resolved) return okAsync(null);
 
         const session = resolved;
-        if (session.status !== "active") return okAsync(null);
+        if (session.status !== SESSION_STATUS.ACTIVE) return okAsync(null);
 
         if (session.expiresAt <= now || session.maxExpiresAt <= now) {
           return okAsync(null);
@@ -94,7 +98,11 @@ export const createAuthenticateSessionUseCase =
           .andThen((cachedUser) => (cachedUser ? okAsync(cachedUser) : findUserAuthState()))
           .mapErr(toAuthError)
           .andThen((user: AuthState | null) => {
-            if (!user || user.sessionVersion !== session.version || !["active", "unverified"].includes(user.status)) {
+            if (
+              !user ||
+              user.sessionVersion !== session.version ||
+              !AUTHENTICATABLE_USER_STATUSES.includes(user.status)
+            ) {
               return okAsync(null);
             }
 
@@ -117,7 +125,7 @@ export const createAuthenticateSessionUseCase =
                 .set(hash, toCache(current))
                 .mapErr(toAuthError)
                 .andThen((state) =>
-                  state === "active"
+                  state === SESSION_STATUS.ACTIVE
                     ? okAsync({
                         authContext: { userId: current.userId, sessionId: current.id, userState: user.status },
                       })
