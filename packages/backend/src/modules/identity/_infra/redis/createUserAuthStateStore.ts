@@ -27,7 +27,7 @@ export const createUserAuthStateStore = (redis: Redis): UserAuthStateStore => ({
     return redisCall("get", key, () => redis.get(key)).andThen((raw) => {
       if (raw === null) return ok(null);
       return parseRedisValue(key, raw, AuthStateSchema).map((parsed) => ({
-        state: parsed.state,
+        status: parsed.status,
         sessionVersion: SessionVersion(parsed.sessionVersion),
       }));
     });

@@ -62,7 +62,7 @@ export const makePrepareSession = (
       sessionHash: tokenHash,
       rawUserAgent: userAgent,
       deviceInfo: deviceInfo,
-      state: "active",
+      status: "active",
       version: sessionVersion,
       createdAt: now,
       expiresAt: new Date(now.getTime() + SLIDING_MS),

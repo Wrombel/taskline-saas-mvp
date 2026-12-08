@@ -19,7 +19,7 @@ const session: Session = {
   sessionHash: hash,
   rawUserAgent: null,
   deviceInfo: "Test browser",
-  state: "active",
+  status: "active",
   version: 1 as Session["version"],
   createdAt: new Date("2026-11-01T10:00:00.000Z"),
   expiresAt,
@@ -29,7 +29,7 @@ const session: Session = {
 const cachedSession: SessionRedis = {
   sessionId,
   userId,
-  state: "active",
+  status: "active",
   cachedSessionVersion: session.version,
   expiresAt,
   maxExpiresAt,
@@ -47,7 +47,7 @@ const createUseCase = (overrides: Record<string, unknown> = {}) => {
       slide: vi.fn(() => okAsync(true)),
     },
     userRepository: {
-      findAuthState: vi.fn(() => okAsync({ state: "active", sessionVersion: session.version })),
+      findAuthState: vi.fn(() => okAsync({ status: "active", sessionVersion: session.version })),
     },
     userAuthStateStore: {
       get: vi.fn(() => okAsync(null)),
@@ -146,8 +146,8 @@ describe("createAuthenticateSessionUseCase", () => {
 
   it.each([
     { description: "missing", user: null },
-    { description: "a different session version", user: { state: "active", sessionVersion: 2 } },
-    { description: "disabled", user: { state: "disabled", sessionVersion: session.version } },
+    { description: "a different session version", user: { status: "active", sessionVersion: 2 } },
+    { description: "disabled", user: { status: "deactivated", sessionVersion: session.version } },
   ])("rejects a session when the auth state is $description", async ({ user }) => {
     const { authenticate } = createUseCase({
       userRepository: { findAuthState: vi.fn(() => okAsync(user)) },

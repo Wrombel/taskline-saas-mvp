@@ -28,7 +28,7 @@ export const revokeSession = (
   return ResultAsync.fromPromise(
     collection.findOneAndUpdate(
       { sessionHash },
-      { $set: { state: "revoked" } },
+      { $set: { status: "revoked" } },
       { returnDocument: "after" },
     ),
     createDatabaseError,
@@ -73,7 +73,7 @@ export const findActiveByHashSession = (
   return ResultAsync.fromPromise(
     collection.findOne({
       sessionHash,
-      state: "active",
+      status: "active",
       expiresAt: { $gt: now },
       maxExpiresAt: { $gt: now },
     }),
@@ -90,7 +90,7 @@ export const findAllActiveByUserIdSession = (
     collection
       .find({
         userId: new ObjectId(userId),
-        state: "active",
+        status: "active",
         expiresAt: { $gt: now },
         maxExpiresAt: { $gt: now },
       })

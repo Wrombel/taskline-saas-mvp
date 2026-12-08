@@ -44,7 +44,7 @@ const insertUser = async (overrides: Partial<UserDb> = {}) => {
     ownedTenantCount: 0,
     hashedPassword: "stored-hash",
     sessionVersion: 1,
-    state: "active",
+    status: "active",
     passwordTokenHash: null,
     passwordTokenExpiresAt: null,
     profileTokenHash: null,

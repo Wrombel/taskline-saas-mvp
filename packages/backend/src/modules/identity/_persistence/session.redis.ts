@@ -5,7 +5,7 @@ const EpochMsToDate = z.coerce.number().pipe(z.coerce.date());
 export const SessionRedisSchema = z.object({
   sessionId: SessionIdSchema,
   userId: UserIdSchema,
-  state: SessionStateSchema,
+  status: SessionStateSchema,
   cachedSessionVersion: SessionVersionSchema,
   expiresAt: EpochMsToDate,
   maxExpiresAt: EpochMsToDate,

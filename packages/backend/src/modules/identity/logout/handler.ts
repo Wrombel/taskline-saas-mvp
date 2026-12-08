@@ -26,7 +26,7 @@ export const createLogoutHandler = ({
       return sessionStore.set(sessionHash, {
         sessionId: revokedSession.id,
         userId: revokedSession.userId,
-        state: "revoked",
+        status: "revoked",
         cachedSessionVersion: revokedSession.version,
         expiresAt: revokedSession.expiresAt,
         maxExpiresAt: revokedSession.maxExpiresAt,

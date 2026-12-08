@@ -27,7 +27,7 @@ export const findAuthStateById = (
   userId: UserId,
 ): ResultAsync<AuthState | null, DatabaseError | MappingError> =>
   ResultAsync.fromPromise(
-    collection.findOne({ _id: new ObjectId(userId) }, { projection: { _id: 0, state: 1, sessionVersion: 1 } }),
+    collection.findOne({ _id: new ObjectId(userId) }, { projection: { _id: 0, status: 1, sessionVersion: 1 } }),
     createDatabaseError,
   ).andThen((userDb) => {
     if (!userDb) return ok(null);
@@ -36,7 +36,7 @@ export const findAuthStateById = (
       () => {
         const authState = AuthStateSchema.parse(userDb);
         return {
-          state: authState.state,
+          status: authState.status,
           sessionVersion: authState.sessionVersion,
         };
       },
@@ -102,8 +102,8 @@ export const findUserAuthByEmail = (
 ): ResultAsync<UserAuth | null, DatabaseError | MappingError> =>
   ResultAsync.fromPromise(
     collection.findOne(
-      { email, state: { $ne: "deactivated" } },
-      { projection: { _id: 1, email: 1, hashedPassword: 1, state: 1, sessionVersion: 1 } },
+      { email, status: { $ne: "deactivated" } },
+      { projection: { _id: 1, email: 1, hashedPassword: 1, status: 1, sessionVersion: 1 } },
     ),
     createDatabaseError,
   ).andThen((userDb) => {
@@ -113,7 +113,7 @@ export const findUserAuthByEmail = (
       id: userDb._id.toString(),
       email: userDb.email,
       hashedPassword: userDb.hashedPassword,
-      state: userDb.state,
+      status: userDb.status,
       sessionVersion: userDb.sessionVersion,
     });
 
@@ -145,8 +145,8 @@ export const reserveOwnedTenantSlot = (
       {
         _id: new ObjectId(userId),
         $or: [
-          { state: USER_STATUS.UNVERIFIED, ownedTenantCount: { $lt: limits.unverified } },
-          { state: USER_STATUS.ACTIVE, ownedTenantCount: { $lt: limits.active } },
+          { status: USER_STATUS.UNVERIFIED, ownedTenantCount: { $lt: limits.unverified } },
+          { status: USER_STATUS.ACTIVE, ownedTenantCount: { $lt: limits.active } },
         ],
       },
       { $inc: { ownedTenantCount: 1 } },

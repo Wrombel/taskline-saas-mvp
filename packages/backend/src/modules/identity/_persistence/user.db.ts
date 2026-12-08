@@ -11,7 +11,7 @@ export const UserDbSchema = z.object({
   ownedTenantCount: z.number().int().nonnegative(),
   hashedPassword: z.string(),
   sessionVersion: z.number(),
-  state: UserStateSchema,
+  status: UserStateSchema,
   passwordTokenHash: z.string().nullable(),
   passwordTokenExpiresAt: z.date().nullable(),
   profileTokenHash: z.string().nullable(),

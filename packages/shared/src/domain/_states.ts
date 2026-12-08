@@ -13,9 +13,9 @@ export const SESSION_STATUS = {
 } as const;
 
 export const MEMBERSHIP_STATUS = {
-  INVITED: "Invited",
-  REMOVED: "Removed",
-  EXPIRED: "Expired",
+  INVITED: "invited",
+  REMOVED: "removed",
+  EXPIRED: "expired",
   ACTIVE: "active",
   SUSPENDED: "suspended",
   REVOKED: "revoked",

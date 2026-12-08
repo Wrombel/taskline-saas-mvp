@@ -54,7 +54,7 @@ const insertSession = async (sessionHash: string) => {
     sessionHash,
     rawUserAgent: "Integration Test Browser",
     deviceInfo: "Chrome on Linux",
-    state: "active",
+    status: "active",
     createdAt: now,
     expiresAt: new Date(now.getTime() + 60_000),
     version: 1,
@@ -76,10 +76,10 @@ describe("logout flow with a real MongoDB", () => {
 
     expect(result.isOk()).toBe(true);
     expect(await sessionsCollection.countDocuments({})).toBe(2);
-    expect((await sessionsCollection.findOne({ sessionHash }))?.state).toBe("revoked");
+    expect((await sessionsCollection.findOne({ sessionHash }))?.status).toBe("revoked");
     expect(await sessionsCollection.findOne({ sessionHash: otherSessionHash })).not.toBeNull();
     expect(set).toHaveBeenCalledOnce();
-    expect(set).toHaveBeenCalledWith(sessionHash, expect.objectContaining({ state: "revoked" }));
+    expect(set).toHaveBeenCalledWith(sessionHash, expect.objectContaining({ status: "revoked" }));
   });
 
   it("retries writing the revoked state to cache on a repeated logout", async () => {
@@ -104,9 +104,9 @@ describe("logout flow with a real MongoDB", () => {
 
     expect(firstResult.isOk()).toBe(true);
     expect(retryResult.isOk()).toBe(true);
-    expect((await sessionsCollection.findOne({ sessionHash }))?.state).toBe("revoked");
+    expect((await sessionsCollection.findOne({ sessionHash }))?.status).toBe("revoked");
     expect(set).toHaveBeenCalledTimes(2);
-    expect(set).toHaveBeenNthCalledWith(1, sessionHash, expect.objectContaining({ state: "revoked" }));
-    expect(set).toHaveBeenNthCalledWith(2, sessionHash, expect.objectContaining({ state: "revoked" }));
+    expect(set).toHaveBeenNthCalledWith(1, sessionHash, expect.objectContaining({ status: "revoked" }));
+    expect(set).toHaveBeenNthCalledWith(2, sessionHash, expect.objectContaining({ status: "revoked" }));
   });
 });

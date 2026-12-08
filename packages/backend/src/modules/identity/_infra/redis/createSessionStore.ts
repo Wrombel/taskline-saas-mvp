@@ -15,7 +15,7 @@ if raw then
   local cur = cjson.decode(raw)
   inc.cachedSessionVersion = math.max(inc.cachedSessionVersion, cur.cachedSessionVersion)
   inc.expiresAt = math.max(inc.expiresAt, cur.expiresAt)
-  if cur.state == 'revoked' then inc.state = 'revoked' end
+  if cur.status == 'revoked' then inc.status = 'revoked' end
 
   local pttl = redis.call('PTTL', KEYS[1])
   if pttl == -2 then return 'expired' end
@@ -29,7 +29,7 @@ ttl = math.min(ttl, inc.expiresAt - now, inc.maxExpiresAt - now)
 if ttl <= 0 then return 'expired' end
 
 redis.call('SET', KEYS[1], cjson.encode(inc), 'PX', ttl)
-return inc.state
+return inc.status
 `;
 
 export const sessionKey = (hash: HashSessionToken) => `auth:session:${hash}`;

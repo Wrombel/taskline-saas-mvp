@@ -12,7 +12,7 @@ export const SessionSchema = z.object({
   sessionHash: HashSessionTokenSchema,
   rawUserAgent: z.string().nullable(),
   deviceInfo: z.string(),
-  state: SessionStateSchema,
+  status: SessionStateSchema,
   version: SessionVersionSchema,
   createdAt: z.date(),
   expiresAt: z.date(),

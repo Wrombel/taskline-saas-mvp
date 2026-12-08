@@ -11,7 +11,7 @@ export const UserAuthSchema = z.object({
   id: UserIdSchema,
   email: EmailSchema,
   hashedPassword: HashedPasswordSchema,
-  state: UserStateSchema,
+  status: UserStateSchema,
   sessionVersion: SessionVersionSchema,
 });
 

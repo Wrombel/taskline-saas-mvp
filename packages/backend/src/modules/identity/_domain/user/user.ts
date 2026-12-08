@@ -39,7 +39,7 @@ export const makePrepareUser = (
       },
       ownedTenantCount: 0,
       hashedPassword: hashedPassword,
-      state: USER_STATUS.UNVERIFIED,
+      status: USER_STATUS.UNVERIFIED,
       passwordTokenHash: null,
       passwordTokenExpiresAt: null,
       profileTokenHash: profileTokenHash,

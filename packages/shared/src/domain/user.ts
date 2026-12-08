@@ -19,7 +19,7 @@ export const UserSchema = z.object({
   }),
   ownedTenantCount: z.number().int().nonnegative(),
   hashedPassword: HashedPasswordSchema,
-  state: UserStateSchema,
+  status: UserStateSchema,
   passwordTokenHash: HashResetPasswordTokenSchema.nullable(),
   passwordTokenExpiresAt: z.date().nullable(),
   profileTokenHash: HashActiveUserProfileTokenSchema.nullable(),

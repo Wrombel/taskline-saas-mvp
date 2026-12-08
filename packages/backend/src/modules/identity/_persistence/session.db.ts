@@ -8,7 +8,7 @@ export const SessionDbSchema = z.object({
   sessionHash: z.string(),
   rawUserAgent: z.string().nullable(),
   deviceInfo: z.string(),
-  state: SessionStateSchema,
+  status: SessionStateSchema,
   createdAt: z.date(),
   expiresAt: z.date(),
   version: z.number(),

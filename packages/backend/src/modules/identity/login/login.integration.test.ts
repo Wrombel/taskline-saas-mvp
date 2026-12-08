@@ -80,7 +80,7 @@ const buildHandler = (overrides: { sessionRepository?: ReturnType<typeof createS
   return { handler, sessionStore, rawToken };
 };
 
-const seedUser = async (state: UserDb["state"] = "active") => {
+const seedUser = async (status: UserDb["status"] = "active") => {
   const hashedPassword = await createArgon2PasswordHasher().hash(password);
   if (hashedPassword.isErr()) throw hashedPassword.error;
 
@@ -92,7 +92,7 @@ const seedUser = async (state: UserDb["state"] = "active") => {
     ownedTenantCount: 0,
     hashedPassword: hashedPassword.value,
     sessionVersion: 1,
-    state,
+    status,
     passwordTokenHash: null,
     passwordTokenExpiresAt: null,
     profileTokenHash: null,

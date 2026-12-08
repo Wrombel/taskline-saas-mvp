@@ -17,7 +17,7 @@ type AuthenticateResult = {
 
 export type AuthError = { _tag: "AuthenticationUnavailable"; cause: unknown };
 
-type AuthenticatedSession = Pick<Session, "id" | "userId" | "version" | "state" | "expiresAt" | "maxExpiresAt">;
+type AuthenticatedSession = Pick<Session, "id" | "userId" | "version" | "status" | "expiresAt" | "maxExpiresAt">;
 
 const toAuthError = (cause: unknown): AuthError => ({
   _tag: "AuthenticationUnavailable",
@@ -27,7 +27,7 @@ const toAuthError = (cause: unknown): AuthError => ({
 const fromCache = (cached: SessionRedis): AuthenticatedSession => ({
   id: cached.sessionId,
   userId: cached.userId,
-  state: cached.state,
+  status: cached.status,
   version: cached.cachedSessionVersion,
   expiresAt: cached.expiresAt,
   maxExpiresAt: cached.maxExpiresAt,
@@ -36,7 +36,7 @@ const fromCache = (cached: SessionRedis): AuthenticatedSession => ({
 const toCache = (session: AuthenticatedSession): SessionRedis => ({
   sessionId: session.id,
   userId: session.userId,
-  state: session.state,
+  status: session.status,
   cachedSessionVersion: session.version,
   expiresAt: session.expiresAt,
   maxExpiresAt: session.maxExpiresAt,
@@ -73,7 +73,7 @@ export const createAuthenticateSessionUseCase =
         if (!resolved) return okAsync(null);
 
         const session = resolved;
-        if (session.state !== "active") return okAsync(null);
+        if (session.status !== "active") return okAsync(null);
 
         if (session.expiresAt <= now || session.maxExpiresAt <= now) {
           return okAsync(null);
@@ -94,7 +94,7 @@ export const createAuthenticateSessionUseCase =
           .andThen((cachedUser) => (cachedUser ? okAsync(cachedUser) : findUserAuthState()))
           .mapErr(toAuthError)
           .andThen((user: AuthState | null) => {
-            if (!user || user.sessionVersion !== session.version || !["active", "unverified"].includes(user.state)) {
+            if (!user || user.sessionVersion !== session.version || !["active", "unverified"].includes(user.status)) {
               return okAsync(null);
             }
 
@@ -119,7 +119,7 @@ export const createAuthenticateSessionUseCase =
                 .andThen((state) =>
                   state === "active"
                     ? okAsync({
-                        authContext: { userId: current.userId, sessionId: current.id, userState: user.state },
+                        authContext: { userId: current.userId, sessionId: current.id, userState: user.status },
                       })
                     : okAsync(null),
                 );
