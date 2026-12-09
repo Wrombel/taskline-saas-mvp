@@ -21,6 +21,7 @@ export const TenantMapper = {
           version: validDoc.version,
           memberCount: validDoc.memberCount,
           status: validDoc.status,
+          plan: validDoc.plan,
           createdAt: validDoc.createdAt,
           updatedAt: validDoc.updatedAt,
         };
@@ -37,6 +38,7 @@ export const TenantMapper = {
       version: domain.version,
       memberCount: domain.memberCount,
       status: domain.status,
+      plan: domain.plan,
       createdAt: domain.createdAt,
       updatedAt: domain.updatedAt,
     };

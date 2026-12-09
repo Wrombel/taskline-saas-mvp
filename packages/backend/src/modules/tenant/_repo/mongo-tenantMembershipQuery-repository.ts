@@ -72,7 +72,7 @@ export const createTenantMembershipQueryRepository = ({
       if (!tenantDocument?.membership) return null;
       const membershipDocument = tenantDocument.membership;
       return {
-        tenant: TenantAuthzContextSchema.parse({ tenantId: TenantId(tenantDocument._id.toString()), status: tenantDocument.status, slug: tenantDocument.slug, name: tenantDocument.name }),
+        tenant: TenantAuthzContextSchema.parse({ tenantId: TenantId(tenantDocument._id.toString()), status: tenantDocument.status, plan: tenantDocument.plan, version: tenantDocument.version, slug: tenantDocument.slug, name: tenantDocument.name }),
         membership: MembershipAuthzContextSchema.parse({
           id: MembershipId(membershipDocument._id.toString()), userId: UserId(membershipDocument.userId.toString()),
           tenantId: TenantId(membershipDocument.tenantId.toString()), tenantRole: membershipDocument.tenantRole,

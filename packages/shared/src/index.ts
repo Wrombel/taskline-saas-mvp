@@ -2,6 +2,7 @@ export * from "./domain/_identity.js";
 export * from "./domain/_hashes.js";
 export * from "./domain/_states.js";
 export * from "./domain/_action.js";
+export * from "./domain/_plan.js";
 export * from "./domain/user.js";
 export * from "./domain/session.js";
 export * from "./domain/membership.js";

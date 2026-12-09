@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import { MongoClient, ObjectId } from "mongodb";
 import type { Collection, Db } from "mongodb";
 import { okAsync } from "neverthrow";
+import { PLAN } from "@project/shared";
 import { beforeAll, afterAll, beforeEach, describe, expect, it } from "vitest";
 import type { TenantId, TenantSlug, UserId } from "@project/shared";
 import type { MembershipRedis } from "../_persistence/membership.redis.js";
@@ -75,6 +76,7 @@ const insertTenantAndMembership = async (tenantStatus: TenantDb["status"], role:
     version: 1,
     memberCount: 1,
     status: tenantStatus,
+    plan: PLAN.FREE,
     createdAt: now,
     updatedAt: now,
   });

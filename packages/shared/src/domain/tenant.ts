@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { TenantIdSchema } from "./_identity.js";
 import { TenantStateSchema } from "./_states.js";
+import { PLAN } from "./_plan.js";
+
+export const PlanSchema = z.enum(PLAN);
 
 export const TenantSlugSchema = z
   .string()
@@ -18,6 +21,7 @@ export const TenantSchema = z.object({
   version: z.number().int().nonnegative(),
   memberCount: z.number().int().nonnegative(),
   status: TenantStateSchema,
+  plan: PlanSchema,
   createdAt: z.date(),
   updatedAt: z.date(),
 });

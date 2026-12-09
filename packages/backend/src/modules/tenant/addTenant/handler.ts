@@ -39,6 +39,7 @@ export type AddTenantHandler = (userId: UserId, request: CreateTenantRequest) =>
 const toTenantCache = (tenant: Tenant) => ({
   tenantId: tenant.id,
   status: tenant.status,
+  plan: tenant.plan,
   version: tenant.version,
   slug: tenant.slug,
   name: tenant.name,

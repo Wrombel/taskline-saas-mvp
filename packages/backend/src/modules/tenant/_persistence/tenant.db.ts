@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { TenantStateSchema } from "@project/shared";
+import { PlanSchema, TenantStateSchema } from "@project/shared";
 import { ObjectId } from "mongodb";
 export const TenantDbSchema = z.object({
   _id: z.instanceof(ObjectId),
@@ -8,6 +8,7 @@ export const TenantDbSchema = z.object({
   version: z.number().int().nonnegative(),
   memberCount: z.number().int().nonnegative(),
   status: TenantStateSchema,
+  plan: PlanSchema,
   createdAt: z.date(),
   updatedAt: z.date(),
 });

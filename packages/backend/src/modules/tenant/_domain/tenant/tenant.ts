@@ -1,4 +1,4 @@
-import { TENANT_STATUS } from "@project/shared";
+import { PLAN, TENANT_STATUS } from "@project/shared";
 import type { Tenant, TenantId } from "@project/shared";
 
 type TenantInfo = Pick<Tenant, "slug" | "name">;
@@ -17,6 +17,7 @@ export const makePrepareTenant = (tenantInfo: TenantInfo, generateTenantId: () =
     version: 1,
     memberCount: 1,
     status: TENANT_STATUS.ACTIVE,
+    plan: PLAN.FREE,
     createdAt: now,
     updatedAt: now,
   };
