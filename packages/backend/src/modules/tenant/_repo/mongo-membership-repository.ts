@@ -1,20 +1,30 @@
+import { MongoServerError } from "mongodb";
 import type { Collection } from "mongodb";
 import type { ClientSession } from "mongodb";
 import { ObjectId } from "mongodb";
 import { Result, ResultAsync } from "neverthrow";
-import { MembershipId, TeamId, TenantId, UserId } from "@project/shared";
+import { MEMBERSHIP_STATUS, MembershipId, TeamId, TenantId, UserId } from "@project/shared";
 import { createDatabaseError, createMappingError } from "#infrastructure";
 import { MembershipMapper } from "../_persistence/membership.mapper.js";
 import type { MembershipDb } from "../_persistence/membership.db.js";
 import type { Membership } from "@project/shared";
 import type { MembershipRepository } from "./membership-repository.js";
 import { MembershipAuthzContextSchema } from "../authorization/membershipAuthzContext.js";
+import { createMembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
 
 type Dependencies = {
   membershipsCollection: Collection<MembershipDb>;
 };
 
 export const createMembershipRepository = ({ membershipsCollection }: Dependencies): MembershipRepository => ({
+  countTenantMembers: (tenantId) =>
+    ResultAsync.fromPromise(
+      membershipsCollection.countDocuments({
+        tenantId: new ObjectId(tenantId),
+        status: { $in: [MEMBERSHIP_STATUS.ACTIVE, MEMBERSHIP_STATUS.SUSPENDED, MEMBERSHIP_STATUS.INVITED] },
+      }),
+      createDatabaseError,
+    ),
   findMembershipAuthzContext: (tenantId, userId) =>
     ResultAsync.fromPromise(
       membershipsCollection.findOne({ tenantId: new ObjectId(tenantId), userId: new ObjectId(userId) }),
@@ -44,7 +54,10 @@ export const createMembershipRepository = ({ membershipsCollection }: Dependenci
 
     return ResultAsync.fromPromise(
       membershipsCollection.insertOne(membershipDb, session ? { session } : undefined),
-      createDatabaseError,
+      (error: unknown) =>
+        error instanceof MongoServerError && error.code === 11000
+          ? createMembershipAlreadyExistsError(membership.userId, membership.tenantId)
+          : createDatabaseError(error),
     ).map(
       () => undefined,
     );

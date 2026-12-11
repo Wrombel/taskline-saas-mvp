@@ -13,6 +13,7 @@ export * from "./contracts/identity/register.js";
 export * from "./contracts/identity/login.js";
 export * from "./contracts/identity/userProfile.js";
 export * from "./contracts/tenant/createTenant.js";
+export * from "./contracts/tenant/addInvitation.js";
 export * from "./contracts/tenant/getUserMemberships.js";
 export * from "./contracts/tenant/getTenantMembers.js";
 export * from "./contracts/tenant/getTenantActions.js";

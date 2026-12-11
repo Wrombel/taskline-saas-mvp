@@ -17,6 +17,8 @@ import { createTenantMembershipQueryRepository } from "./_repo/mongo-tenantMembe
 import { createAddTenantHandler } from "./addTenant/handler.js";
 import type { AddTenantHandler } from "./addTenant/handler.js";
 import { createAddTenantController } from "./addTenant/controller.js";
+import { createAddInvitationHandler } from "./addInvitation/handler.js";
+import { createAddInvitationController } from "./addInvitation/controller.js";
 import { createGetUserMembershipsHandler } from "./getMemberships/handler.js";
 import { createGetUserMembershipsController } from "./getMemberships/controller.js";
 import { createTenantContextUseCase } from "./authorization/tenantContextUseCase.js";
@@ -90,6 +92,13 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
     tenantLimit: OWNED_TENANT_LIMITS,
   });
   const addTenantController = createAddTenantController({ addTenantHandler });
+  const addInvitationHandler = createAddInvitationHandler({
+    findByEmail: userRepository.findByEmail,
+    countTenantMembers: membershipRepository.countTenantMembers,
+    createMembership: membershipRepository.createMembership,
+    prepareMembership: membershipFactory.prepareMembership,
+  });
+  const addInvitationController = createAddInvitationController({ addInvitationHandler });
   const getUserMembershipsHandler = createGetUserMembershipsHandler({
     findByUserId: tenantMembershipQueryRepository.findByUserId,
   });
@@ -98,6 +107,7 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
   const getTenantActionsController = createGetTenantActionsController({ getTenantActionsHandler });
 
   router.post("/", addTenantController);
+  router.post("/:slug/invitations", tenantGuard(Action.InvitationCreate), addInvitationController);
   router.get("/memberships", getUserMembershipsController);
   router.get("/:slug/me", tenantGuard(Action.TenantRead), getTenantActionsController);
 

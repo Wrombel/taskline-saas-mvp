@@ -2,6 +2,7 @@ import { createBrowserRouter } from "react-router";
 
 import { RootLayout } from "./layouts/RootLayout";
 import { AuthenticatedLayout } from "./layouts/AuthenticatedLayout";
+import { TenantLayout } from "./layouts/TenantLayout";
 import { RouteError } from "./components/RouteError";
 import { guestOnly, requireAuth } from "@/features/identity/guards";
 import { queryClient } from "@/shared/lib/queryClient";
@@ -46,10 +47,23 @@ export const router = createBrowserRouter([
           },
           {
             path: "tenant/:slug",
-            lazy: async () => {
-              const { TenantPage } = await import("../features/tenant/TenantPage");
-              return { Component: TenantPage };
-            },
+            element: <TenantLayout />,
+            children: [
+              {
+                index: true,
+                lazy: async () => {
+                  const { TenantPage } = await import("../features/tenant/TenantPage");
+                  return { Component: TenantPage };
+                },
+              },
+              {
+                path: "members",
+                lazy: async () => {
+                  const { MembersPage } = await import("../features/tenant/MembersPage");
+                  return { Component: MembersPage };
+                },
+              },
+            ],
           },
           // kolejne chronione trasy...
         ],
