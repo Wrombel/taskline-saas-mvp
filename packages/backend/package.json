@@ -14,6 +14,8 @@
   "scripts": {
     "type-check": "tsc --noEmit",
     "dev": "tsx watch src/index.ts",
+    "dev:worker": "tsx watch src/infrastructure/worker/worker.ts",
+    "start:worker": "node dist/infrastructure/worker/worker.js",
     "build": "pnpm run type-check && tsup",
     "start": "node dist/index.js"
   },
@@ -22,8 +24,11 @@
   "license": "ISC",
   "packageManager": "pnpm@10.33.0",
   "dependencies": {
+    "@agendajs/mongo-backend": "^4.0.6",
     "@node-rs/argon2": "^2.1.0",
     "@project/shared": "workspace:*",
+    "agenda": "^6.2.9",
+    "agendash": "^8.2.7",
     "bowser": "^2.14.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.6",

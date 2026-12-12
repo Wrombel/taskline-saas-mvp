@@ -5,12 +5,13 @@ import type { DatabaseError } from "#infrastructure";
 import { logger } from "#http";
 import type { AddTenantHandler } from "./handler.js";
 import type { TenantLimitReachedError, TenantSlugAlreadyExistsError } from "../_domain/tenant/tenant.errors.js";
+import type { MembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
 
 type Dependencies = {
   addTenantHandler: AddTenantHandler;
 };
 
-type AddTenantError = DatabaseError | TenantLimitReachedError | TenantSlugAlreadyExistsError;
+type AddTenantError = DatabaseError | MembershipAlreadyExistsError | TenantLimitReachedError | TenantSlugAlreadyExistsError;
 
 export const createAddTenantController =
   ({ addTenantHandler }: Dependencies) =>
@@ -35,6 +36,7 @@ export const createAddTenantController =
       (error: AddTenantError) =>
         match(error)
           .with({ _tag: "TenantSlugAlreadyExistsError" }, (e) => res.status(409).json({ error: e.message }))
+          .with({ _tag: "MembershipAlreadyExistsError" }, (e) => res.status(409).json({ error: e.message }))
           .with({ _tag: "TenantLimitReachedError" }, (e) => res.status(403).json({ error: e.message }))
           .with({ _tag: "DatabaseError" }, (e) => {
             logger.error(e.cause, "DB Error:");

@@ -12,6 +12,7 @@ import type { MembershipStore } from "../_infra/redis/MembershipStore.js";
 import type { TenantStore } from "../_infra/redis/TenantStore.js";
 import type { MembershipRepository } from "../_repo/membership-repository.js";
 import type { TenantRepository } from "../_repo/tenant-repository.js";
+import type { MembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
 import { logger } from "#http";
 
 type TenantLimits = { unverified: number; active: number };
@@ -31,6 +32,7 @@ type Dependencies = {
 
 type HandlerErrors =
   | DatabaseError
+  | MembershipAlreadyExistsError
   | TenantSlugAlreadyExistsError
   | TenantLimitReachedError;
 

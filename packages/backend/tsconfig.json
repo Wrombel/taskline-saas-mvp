@@ -23,10 +23,9 @@
       "#http": ["./src/http/index.ts"],
       "#helpers": ["./src/helpers/index.ts"],
       "#infrastructure/*": ["./src/infrastructure/*"],
-      "#config": ["./src/config/index.ts"],
+      "#config": ["./src/config/index.ts"]
     }
   },
-    "include": ["src/**/*"],
-  // TA SEKCJA BLOKUJE ANALIZĘ FOLDERU PNPM / NODE_MODULES:
+  "include": ["src/**/*"],
   "exclude": ["node_modules", "dist"]
 }

@@ -1,19 +1,3 @@
-# Docker setup
+# checking worker
 
-## ENV
-
-MONGO_URI=mongodb://localhost:27017/mydb?replicaSet=rs0
-REDIS_URL=redis://localhost:6379
-
-## Start
-
-docker compose -f docker/docker-compose.yml up -d
-
-## Reset
-
-docker compose -f docker/docker-compose.yml down -v
-
-## checking replica set
-
-docker exec -it mongodb_dev mongosh
-rs.status() // expected => "PRIMARY"
+docker inspect -f '{{.State.Status}} restarts={{.RestartCount}}' (docker compose -f docker/docker-compose.yml ps -q worker); docker compose -f docker/docker-compose.yml logs worker --tail 5
