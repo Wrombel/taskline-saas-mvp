@@ -36,7 +36,12 @@ export async function createApp(config: AppConfig): Promise<AppContext> {
   const app = express();
   app.use(
     pinoHttp({
-      logger,
+      logger: logger.child({ component: "http" }),
+      customLogLevel: (_req, res, err) =>
+        err || res.statusCode >= 500 ? "error" : res.statusCode >= 400 ? "warn" : "info",
+      customSuccessMessage: (req, res, ms) => `${req.method} ${req.url} → ${res.statusCode} (${ms} ms)`,
+      customErrorMessage: (req, res) => `${req.method} ${req.url} → ${res.statusCode} failed`,
+      autoLogging: { ignore: (req) => req.url?.startsWith("/agendash") ?? false },
     }),
   );
   app.use(cookieParser(config.cookie.secret));

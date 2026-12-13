@@ -15,14 +15,19 @@ const isDev = () => (process.env.NODE_ENV || "development") !== "production";
 
 export const logger = pino({
   level: getLogLevel(),
+  redact: {
+    paths: ["req.headers.cookie", "req.headers.authorization", 'res.headers["set-cookie"]'],
+    censor: "[redacted]",
+  },
   ...(isDev()
     ? {
         transport: {
           target: "pino-pretty",
           options: {
             colorize: true,
-            translateTime: "SYS:standard",
-            ignore: "pid,hostname",
+            translateTime: "HH:MM:ss.l", // zamiast pełnej daty
+            ignore: "pid,hostname,component,req,res,responseTime",
+            messageFormat: "{if component}[{component}] {end}{msg}",
           },
         },
       }
@@ -46,7 +51,8 @@ export const logger = pino({
         message: typeof err === "string" ? err : "Unknown error thrown",
       };
     },
-    req: pino.stdSerializers.req,
-    res: pino.stdSerializers.res,
+    // tylko to, co potrzebne, bez nagłówków
+    req: (req) => ({ id: req.id, method: req.method, url: req.url }),
+    res: (res) => ({ statusCode: res.statusCode }),
   },
 });

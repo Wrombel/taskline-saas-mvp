@@ -7,6 +7,7 @@ import { createMembershipRepository } from "../../modules/tenant/_repo/mongo-mem
 import type { MembershipDb } from "../../modules/tenant/_persistence/membership.db.js";
 
 let isShuttingDown = false;
+const log = logger.child({ component: "agenda" });
 
 const startup = (async () => {
   const mongoClient = await connectDB(config.db.mongoUri);
@@ -33,7 +34,7 @@ const startup = (async () => {
 const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
   if (isShuttingDown) return;
   isShuttingDown = true;
-  logger.info({ signal }, "Stopping Agenda worker");
+  log.info({ signal }, "Stopping Agenda worker");
 
   const runtime = await startup.catch(() => undefined);
   if (!runtime) return;
@@ -42,13 +43,13 @@ const shutdown = async (signal: NodeJS.Signals): Promise<void> => {
   try {
     const result = await drainAgenda(agenda, 25_000);
     if (result.timedOut) {
-      logger.error({ running: result.running }, "Agenda worker shutdown timed out");
+      log.error({ running: result.running }, "Agenda worker shutdown timed out");
       await agenda.stop();
     }
     process.exitCode = result.timedOut ? 1 : 0;
     await mongoClient.close();
   } catch (error: unknown) {
-    logger.error({ err: error }, "Failed to stop Agenda worker cleanly");
+    log.error({ err: error }, "Failed to stop Agenda worker cleanly");
     await agenda.stop().catch(() => undefined);
     await mongoClient.close().catch(() => undefined);
     process.exitCode = 1;
@@ -59,8 +60,8 @@ process.once("SIGINT", shutdown);
 process.once("SIGTERM", shutdown);
 
 startup
-  .then(() => logger.info("Agenda worker started"))
+  .then(() => log.info("Agenda worker started"))
   .catch((error: unknown) => {
-    logger.fatal({ err: error }, "Failed to start Agenda worker");
+    log.fatal({ err: error }, "Failed to start Agenda worker");
     process.exitCode = 1;
   });
