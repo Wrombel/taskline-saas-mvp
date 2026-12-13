@@ -42,8 +42,9 @@ const build = (tenantId: TenantId, inviterId: UserId) => {
   const usersRepo = createUserRepository({ usersCollection: users });
   const repo = createMembershipRepository({ membershipsCollection: memberships });
   const factory = createMembershipFactory(() => new ObjectId().toHexString() as MembershipId);
+  const agenda = { schedule: async () => ({}) } as never;
   const handler = createAddInvitationHandler({ findByEmail: usersRepo.findByEmail, countTenantMembers: repo.countTenantMembers,
-    createMembership: repo.createMembership, prepareMembership: factory.prepareMembership });
+    createMembership: repo.createMembership, prepareMembership: factory.prepareMembership, agenda });
   return (email: string) => handler({ tenantId, slug: "ada-workspace" as never, name: "Ada", status: "active", plan: PLAN.FREE, version: 1 }, inviterId, { email });
 };
 

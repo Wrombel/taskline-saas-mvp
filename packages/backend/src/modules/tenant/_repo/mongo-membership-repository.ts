@@ -17,6 +17,14 @@ type Dependencies = {
 };
 
 export const createMembershipRepository = ({ membershipsCollection }: Dependencies): MembershipRepository => ({
+  expireInvitation: (membershipId, now) =>
+    ResultAsync.fromPromise(
+      membershipsCollection.updateOne(
+        { _id: new ObjectId(membershipId), status: MEMBERSHIP_STATUS.INVITED, expiresAt: { $lte: now } },
+        { $set: { status: MEMBERSHIP_STATUS.EXPIRED } },
+      ),
+      createDatabaseError,
+    ).map(() => undefined),
   countTenantMembers: (tenantId) =>
     ResultAsync.fromPromise(
       membershipsCollection.countDocuments({

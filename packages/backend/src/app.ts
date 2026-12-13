@@ -42,6 +42,7 @@ export async function createApp(config: AppConfig): Promise<AppContext> {
   app.use(cookieParser(config.cookie.secret));
   app.use(express.json());
   if (config.server.env !== "production") {
+    await agenda.start(); // wymagane przez Agendash
     app.use("/agendash", createExpressMiddleware(agenda));
   }
   const setSessionCookie = createSetSessionCookie(config);
@@ -55,6 +56,7 @@ export async function createApp(config: AppConfig): Promise<AppContext> {
     mongoClient,
     redisClient,
     authGuard: identityModule.authGuard,
+    agenda,
   });
 
   app.use("/api/auth", identityModule.router);

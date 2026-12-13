@@ -1,6 +1,7 @@
 import { Router } from "express";
 import type { RequestHandler } from "express";
 import type { Redis } from "ioredis";
+import type { Agenda } from "agenda";
 import type { Db, MongoClient } from "mongodb";
 import { generateId, makeRunTransaction } from "#infrastructure";
 import { createUserRepository } from "../identity/_repo/mongo-user-repository.js";
@@ -36,6 +37,7 @@ type Dependencies = {
   mongoClient: MongoClient;
   redisClient: Redis;
   authGuard: RequestHandler;
+  agenda: Agenda;
 };
 
 export type TenantModule = {
@@ -46,7 +48,7 @@ export type TenantModule = {
   freshTenantGuard: (action: Action) => RequestHandler;
 };
 
-export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Dependencies): TenantModule => {
+export const createTenantModule = ({ mongoClient, redisClient, authGuard, agenda }: Dependencies): TenantModule => {
   const router = Router();
   router.use(authGuard);
   const db: Db = mongoClient.db();
@@ -97,6 +99,7 @@ export const createTenantModule = ({ mongoClient, redisClient, authGuard }: Depe
     countTenantMembers: membershipRepository.countTenantMembers,
     createMembership: membershipRepository.createMembership,
     prepareMembership: membershipFactory.prepareMembership,
+    agenda,
   });
   const addInvitationController = createAddInvitationController({ addInvitationHandler });
   const getUserMembershipsHandler = createGetUserMembershipsHandler({

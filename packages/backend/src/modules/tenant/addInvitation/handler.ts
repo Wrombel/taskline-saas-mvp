@@ -1,12 +1,14 @@
-import { errAsync, okAsync } from "neverthrow";
-import type { ResultAsync } from "neverthrow";
+import { errAsync, okAsync, ResultAsync } from "neverthrow";
 import { PLAN_LIMITS, TENANT_ROLE } from "@project/shared";
 import type { AddInvitationRequest, Membership, UserId } from "@project/shared";
 import type { TenantAuthzContext } from "../authorization/tenantAuthzContext.js";
+import { createDatabaseError } from "#infrastructure";
 import type { DatabaseError, MappingError } from "#infrastructure";
 import type { UserRepository } from "../../identity/_repo/user-repository.js";
 import type { MembershipFactory } from "../_domain/membership/membership.js";
 import type { MembershipRepository } from "../_repo/membership-repository.js";
+import type { Agenda } from "agenda";
+import { AGENDA_JOB_NAME } from "#infrastructure";
 import { createUserNotFoundError } from "../_domain/user/user.errors.js";
 import type { MembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
 
@@ -15,11 +17,13 @@ type Dependencies = {
   countTenantMembers: MembershipRepository["countTenantMembers"];
   createMembership: MembershipRepository["createMembership"];
   prepareMembership: MembershipFactory["prepareMembership"];
+  agenda: Agenda;
 };
 
 export type AddInvitationError =
   | DatabaseError
   | MappingError
+  | DatabaseError
   | MembershipAlreadyExistsError
   | ReturnType<typeof createUserNotFoundError>
   | {
@@ -34,7 +38,13 @@ export type AddInvitationHandler = (
 ) => ResultAsync<void, AddInvitationError>;
 
 export const createAddInvitationHandler =
-  ({ findByEmail, countTenantMembers, createMembership, prepareMembership }: Dependencies): AddInvitationHandler =>
+  ({
+    findByEmail,
+    countTenantMembers,
+    createMembership,
+    prepareMembership,
+    agenda,
+  }: Dependencies): AddInvitationHandler =>
   (tenant, inviterId, request) =>
     findByEmail(request.email).andThen((user) => {
       if (!user) return errAsync(createUserNotFoundError(request.email));
@@ -53,7 +63,14 @@ export const createAddInvitationHandler =
           teamAccesses: [],
           invitedBy: inviterId,
         });
-        const membership: Membership = { ...prepared, expiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000) };
-        return createMembership(membership);
+        const membership: Membership = { ...prepared, expiresAt: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000) };
+        return createMembership(membership).andThen(() =>
+          ResultAsync.fromPromise(
+            agenda.schedule(membership.expiresAt!, AGENDA_JOB_NAME.INVITATION_TTL_REACHED, {
+              membershipId: membership.id,
+            }),
+            createDatabaseError,
+          ).map(() => undefined),
+        );
       });
     });

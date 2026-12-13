@@ -7,6 +7,12 @@ export const AGENDA_CLIENT_NAME = {
   WORKER: "worker",
 } as const;
 
+export const AGENDA_JOB_NAME = {
+  INVITATION_TTL_REACHED: "tenant.invitation-ttl-reached",
+} as const;
+
+export type AgendaJobName = (typeof AGENDA_JOB_NAME)[keyof typeof AGENDA_JOB_NAME];
+
 export type AgendaClientName = (typeof AGENDA_CLIENT_NAME)[keyof typeof AGENDA_CLIENT_NAME];
 
 export function createAgendaClient(mongoUri: string, name: AgendaClientName, mongo?: Db): Agenda {

@@ -1,5 +1,5 @@
 import type { ResultAsync } from "neverthrow";
-import type { Membership, TenantId, UserId } from "@project/shared";
+import type { Membership, MembershipId, TenantId, UserId } from "@project/shared";
 import type { MembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
 import type { DatabaseError, MappingError } from "#infrastructure";
 import type { ClientSession } from "mongodb";
@@ -12,4 +12,5 @@ export type MembershipRepository = {
     userId: UserId,
   ): ResultAsync<MembershipAuthzContext | null, DatabaseError | MappingError>;
   countTenantMembers(tenantId: TenantId): ResultAsync<number, DatabaseError>;
+  expireInvitation(membershipId: MembershipId, now: Date): ResultAsync<void, DatabaseError>;
 };
