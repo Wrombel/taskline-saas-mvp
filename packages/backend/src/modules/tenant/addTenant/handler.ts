@@ -13,7 +13,7 @@ import type { TenantStore } from "../_infra/redis/TenantStore.js";
 import type { MembershipRepository } from "../_repo/membership-repository.js";
 import type { TenantRepository } from "../_repo/tenant-repository.js";
 import type { MembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 type TenantLimits = { unverified: number; active: number };
 
@@ -57,55 +57,62 @@ const toMembershipCache = (membership: Membership) => ({
   status: membership.status,
 });
 
-export const createAddTenantHandler = ({
-  existsBySlug,
-  reserveOwnedTenantSlot,
-  createTenant,
-  createMembership,
-  setTenantCache,
-  setMembershipCache,
-  prepareTenant,
-  prepareMembership,
-  runTransaction,
-  tenantLimit,
-}: Dependencies): AddTenantHandler => (userId, request) =>
-  existsBySlug(request.slug).andThen((slugExists) => {
-    if (slugExists) return errAsync(createTenantSlugAlreadyExistsError(request.slug));
+export const createAddTenantHandler =
+  ({
+    existsBySlug,
+    reserveOwnedTenantSlot,
+    createTenant,
+    createMembership,
+    setTenantCache,
+    setMembershipCache,
+    prepareTenant,
+    prepareMembership,
+    runTransaction,
+    tenantLimit,
+  }: Dependencies): AddTenantHandler =>
+  (userId, request) =>
+    existsBySlug(request.slug).andThen((slugExists) => {
+      if (slugExists) return errAsync(createTenantSlugAlreadyExistsError(request.slug));
 
-    return runTransaction((session) =>
-      reserveOwnedTenantSlot(userId, tenantLimit, session).andThen((reserved) => {
-        if (!reserved) return errAsync(createTenantLimitReachedError(userId, tenantLimit.active));
+      return runTransaction((session) =>
+        reserveOwnedTenantSlot(userId, tenantLimit, session).andThen((reserved) => {
+          if (!reserved) return errAsync(createTenantLimitReachedError(userId, tenantLimit.active));
 
-        const tenant = prepareTenant(request);
-        const preparedMembership = prepareMembership({
-          userId,
-          tenantId: tenant.id,
-          tenantRole: TENANT_ROLE.OWNER,
-          teamAccesses: [],
-          invitedBy: userId,
-        });
-        const membership: Membership = {
-          ...preparedMembership,
-          status: MEMBERSHIP_STATUS.ACTIVE,
-          acceptedAt: preparedMembership.createdAt,
-        };
+          const tenant = prepareTenant(request);
+          const preparedMembership = prepareMembership({
+            userId,
+            tenantId: tenant.id,
+            tenantRole: TENANT_ROLE.OWNER,
+            teamAccesses: [],
+            invitedBy: userId,
+          });
+          const membership: Membership = {
+            ...preparedMembership,
+            status: MEMBERSHIP_STATUS.ACTIVE,
+            acceptedAt: preparedMembership.createdAt,
+          };
 
-        return createTenant(tenant, session)
-          .andThen(() => createMembership(membership, session))
-          .map(() => ({ tenant, membership }));
-      }),
-    ).andThen(({ tenant, membership }) =>
-      setTenantCache(tenant.slug, toTenantCache(tenant))
-        .orElse((error) => {
-          logger.warn({ err: error, tenantId: tenant.id }, "Failed to write tenant cache; continuing");
-          return okAsync(undefined);
-        })
-        .andThen(() =>
-          setMembershipCache(membership.tenantId, membership.userId, toMembershipCache(membership)).orElse((error) => {
-            logger.warn({ err: error, membershipId: membership.id }, "Failed to write membership cache; continuing");
+          return createTenant(tenant, session)
+            .andThen(() => createMembership(membership, session))
+            .map(() => ({ tenant, membership }));
+        }),
+      ).andThen(({ tenant, membership }) =>
+        setTenantCache(tenant.slug, toTenantCache(tenant))
+          .orElse((error) => {
+            logger.warn({ err: error, tenantId: tenant.id }, "Failed to write tenant cache; continuing");
             return okAsync(undefined);
-          }),
-        )
-        .map(() => undefined),
-    );
-  });
+          })
+          .andThen(() =>
+            setMembershipCache(membership.tenantId, membership.userId, toMembershipCache(membership)).orElse(
+              (error) => {
+                logger.warn(
+                  { err: error, membershipId: membership.id },
+                  "Failed to write membership cache; continuing",
+                );
+                return okAsync(undefined);
+              },
+            ),
+          )
+          .map(() => undefined),
+      );
+    });

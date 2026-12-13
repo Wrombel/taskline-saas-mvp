@@ -4,7 +4,7 @@ import type { HashSessionToken } from "@project/shared";
 import type { DatabaseError, MappingError, RawSessionToken } from "#infrastructure";
 import type { SessionRepository } from "../_repo/session-repository.js";
 import type { SessionStore } from "../_infra/redis/SessionStore.js";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 type Dependencies = {
   hashToken: (token: RawSessionToken) => HashSessionToken;

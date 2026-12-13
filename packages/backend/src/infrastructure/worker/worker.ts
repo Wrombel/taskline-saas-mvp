@@ -1,5 +1,5 @@
 import { config } from "#config";
-import { logger } from "#http";
+import { logger } from "#logging";
 import { AGENDA_CLIENT_NAME, AGENDA_JOB_NAME, connectDB, createAgendaClient } from "#infrastructure";
 import { drainAgenda, observeAgendaEvents } from "#helpers";
 import { MembershipId, MembershipIdSchema } from "@project/shared";

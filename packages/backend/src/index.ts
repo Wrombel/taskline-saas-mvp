@@ -1,6 +1,6 @@
 import { config } from "#config";
 import { createApp } from "./app.js";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 async function start() {
   try {

@@ -25,7 +25,7 @@ import { createGetUserMembershipsController } from "./getMemberships/controller.
 import { createTenantContextUseCase } from "./authorization/tenantContextUseCase.js";
 import { createFreshTenantContextUseCase } from "./authorization/freshTenantContextUseCase.js";
 import { createAuthorizationUseCase } from "./authorization/authorizationUseCase.js";
-import { createTenantGuard } from "../../http/guards/tenant.guard.js";
+import { createTenantGuard } from "#http";
 import { createUserStateGuard } from "../../http/guards/userState.guard.js";
 import type { TenantDb } from "./_persistence/tenant.db.js";
 import type { MembershipDb } from "./_persistence/membership.db.js";

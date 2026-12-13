@@ -3,7 +3,7 @@ import { Redis } from "ioredis";
 import { pinoHttp } from "pino-http";
 import cookieParser from "cookie-parser";
 import { createExpressMiddleware } from "agendash";
-import { logger } from "#http";
+import { logger } from "#logging";
 import { AGENDA_CLIENT_NAME, connectDB, createAgendaClient } from "#infrastructure";
 import { createIdentityModule } from "./modules/identity/index.js";
 import { createTenantModule } from "./modules/tenant/index.js";

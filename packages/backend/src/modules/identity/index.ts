@@ -15,7 +15,7 @@ import { createUserFactory } from "./_domain/user/user.js";
 import { createSessionStore } from "./_infra/redis/createSessionStore.js";
 import { createUserAuthStateStore } from "./_infra/redis/createUserAuthStateStore.js";
 import { createAuthenticateSessionUseCase } from "./authenticate/authenticateSessionUseCase.js";
-import { createAuthGuard } from "../../http/guards/auth.guard.js";
+import { createAuthGuard } from "#http";
 import { createGetUserProfileHandler } from "./get-user/handler.js";
 import { createGetUserProfileController } from "./get-user/controller.js";
 import { createLoginController } from "./login/controller.js";

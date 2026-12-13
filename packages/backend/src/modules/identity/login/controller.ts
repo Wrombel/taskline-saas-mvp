@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { Email, LoginRequestSchema, createUnauthorizedError } from "@project/shared";
 import { match } from "ts-pattern";
 import { getShortDeviceDescription } from "#infrastructure";
-import { logger } from "#http";
+import { logger } from "#logging";
 import type { LoginHandler } from "./handler.js";
 import type { DatabaseError, MappingError, PasswordVerificationError } from "#infrastructure";
 import type { UserNotFoundError } from "../_domain/user/user.errors.js";

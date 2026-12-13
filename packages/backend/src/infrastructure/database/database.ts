@@ -1,5 +1,5 @@
 import { MongoClient } from "mongodb";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 export async function connectDB(URL: string): Promise<MongoClient> {
   const client = new MongoClient(URL);

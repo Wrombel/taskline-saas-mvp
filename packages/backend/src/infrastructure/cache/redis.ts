@@ -1,5 +1,5 @@
 import { Redis } from "ioredis";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 export async function createRedisClient(URL: string): Promise<Redis> {
   const redis = new Redis(URL || "redis://localhost:6379", {

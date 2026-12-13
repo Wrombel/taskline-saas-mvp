@@ -17,7 +17,7 @@ import type { SessionStore } from "../_infra/redis/SessionStore.js";
 import { RawSessionToken } from "#infrastructure";
 import type { RedisStoreError } from "#infrastructure";
 import type { SessionRedis } from "../_persistence/session.redis.js";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 type Dependencies = {
   userRepository: UserRepository;

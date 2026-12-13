@@ -10,7 +10,7 @@ import type { PasswordHasher } from "#infrastructure";
 import type { SessionFactory } from "../_domain/session/session.js";
 import type { SessionStore } from "../_infra/redis/SessionStore.js";
 import type { SessionRedis } from "../_persistence/session.redis.js";
-import { logger } from "#http";
+import { logger } from "#logging";
 
 type Dependencies = {
   userRepository: Pick<UserRepository, "findUserAuthByEmail">;

@@ -7,7 +7,7 @@ import type { RegisterHandler } from "./handler.js";
 import type { DatabaseError, MappingError, PasswordHashingError } from "#infrastructure";
 import type { SetSessionCookie } from "#helpers";
 import type { UserAlreadyExistsError } from "../_domain/user/user.errors.js";
-import { logger } from "#http";
+import { logger } from "#logging";
 type Dependencies = {
   registerHandler: RegisterHandler;
   setSessionCookie: SetSessionCookie;

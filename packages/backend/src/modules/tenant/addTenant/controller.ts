@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { CreateTenantRequestSchema, createUnauthorizedError } from "@project/shared";
 import { match } from "ts-pattern";
 import type { DatabaseError } from "#infrastructure";
-import { logger } from "#http";
+import { logger } from "#logging";
 import type { AddTenantHandler } from "./handler.js";
 import type { TenantLimitReachedError, TenantSlugAlreadyExistsError } from "../_domain/tenant/tenant.errors.js";
 import type { MembershipAlreadyExistsError } from "../_domain/membership/membership.errors.js";
@@ -11,7 +11,11 @@ type Dependencies = {
   addTenantHandler: AddTenantHandler;
 };
 
-type AddTenantError = DatabaseError | MembershipAlreadyExistsError | TenantLimitReachedError | TenantSlugAlreadyExistsError;
+type AddTenantError =
+  | DatabaseError
+  | MembershipAlreadyExistsError
+  | TenantLimitReachedError
+  | TenantSlugAlreadyExistsError;
 
 export const createAddTenantController =
   ({ addTenantHandler }: Dependencies) =>

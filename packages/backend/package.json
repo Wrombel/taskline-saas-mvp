@@ -5,7 +5,8 @@
     "#http": "./src/http/index.js",
     "#config": "./src/config/index.js",
     "#helpers": "./src/helpers/index.js",
-    "#infrastructure/*": "./src/infrastructure/*.js"
+    "#infrastructure/*": "./src/infrastructure/*.js",
+    "#logging": "./src/logging/index.js"
   },
   "version": "1.0.0",
   "description": "",

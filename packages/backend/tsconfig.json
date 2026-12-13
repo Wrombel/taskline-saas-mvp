@@ -23,7 +23,8 @@
       "#http": ["./src/http/index.ts"],
       "#helpers": ["./src/helpers/index.ts"],
       "#infrastructure/*": ["./src/infrastructure/*"],
-      "#config": ["./src/config/index.ts"]
+      "#config": ["./src/config/index.ts"],
+      "#logging": ["./src/logging/index.js"]
     }
   },
   "include": ["src/**/*"],

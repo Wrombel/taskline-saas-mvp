@@ -2,7 +2,7 @@ import type { Request, Response } from "express";
 import { RawSessionToken } from "#infrastructure";
 import { createUnauthorizedError } from "@project/shared";
 import { match } from "ts-pattern";
-import { logger } from "#http";
+import { logger } from "#logging";
 import type { DatabaseError, MappingError } from "#infrastructure";
 import type { LogoutHandler } from "./handler.js";
 

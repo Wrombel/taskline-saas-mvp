@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { createUnauthorizedError } from "@project/shared";
 import { match } from "ts-pattern";
-import { logger } from "#http";
+import { logger } from "#logging";
 import type { GetUserHandler } from "./handler.js";
 import type { DatabaseError, MappingError } from "#infrastructure";
 import type { UserNotFoundError } from "../_domain/user/user.errors.js";
